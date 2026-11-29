@@ -1,0 +1,116 @@
+{
+    "_readme": [
+        "This is the ONLY business information the bot knows.",
+        "Everything inside \"public\" may be shown to a customer and may be sent to the free AI.",
+        "Everything inside \"private\" NEVER leaves this computer and is never sent to any AI.",
+        "Edit the values below - keys starting with _ are ignored by the bot.",
+        "Prices are numbers, currency is one string. Add or remove menu items freely."
+    ],
+    "public": {
+        "id": "demo-business",
+        "name": "Demo Business",
+        "tagline": "Quality service, fair prices, right here in Nairobi.",
+        "about": "Demo Business is a small, family-run business on Moi Avenue in Nairobi. We serve walk-in customers and take orders by chat. We have been operating since 2019.",
+        "languages": [
+            "en",
+            "sw"
+        ],
+        "hours": {
+            "summary": "Mon-Sat 8:00 AM - 7:00 PM, Sunday closed",
+            "monday": "8:00 AM - 7:00 PM",
+            "tuesday": "8:00 AM - 7:00 PM",
+            "wednesday": "8:00 AM - 7:00 PM",
+            "thursday": "8:00 AM - 7:00 PM",
+            "friday": "8:00 AM - 7:00 PM",
+            "saturday": "8:00 AM - 7:00 PM",
+            "sunday": "Closed",
+            "holidays": "Closed on public holidays"
+        },
+        "location": {
+            "address": "Moi Avenue, Nairobi CBD",
+            "landmark": "Opposite the main bus stop",
+            "directions": "From the bus stop, cross the road and look for the blue sign. We are on the ground floor.",
+            "map_url": ""
+        },
+        "contact": {
+            "phone": "0700 000 000",
+            "whatsapp": "254700000000",
+            "email": "owlsmaxy@gmail.com",
+            "instagram": ""
+        },
+        "currency": "KES",
+        "menu": [
+            {
+                "name": "Service A",
+                "price": 500,
+                "description": "Our basic option. Takes about 30 minutes."
+            },
+            {
+                "name": "Service B",
+                "price": 1000,
+                "description": "Our most popular option. Takes about 1 hour."
+            },
+            {
+                "name": "Service C",
+                "price": 1500,
+                "description": "The full package. Takes about 2 hours."
+            }
+        ],
+        "payments": {
+            "accepted": [
+                "Cash",
+                "M-Pesa",
+                "Card"
+            ],
+            "mpesa_number": "0700 000 000",
+            "deposit_required": false,
+            "note": "You can pay on delivery or at the shop. We do not ask for payment before you receive your order."
+        },
+        "delivery": {
+            "available": true,
+            "areas": [
+                "Nairobi CBD",
+                "Westlands",
+                "Kilimani",
+                "Karen"
+            ],
+            "fee": "From KES 200 depending on distance",
+            "time": "Same day for orders placed before 3:00 PM",
+            "pickup": "Free pickup at the shop during opening hours"
+        },
+        "booking": {
+            "enabled": true,
+            "how": "Tell us the service, the day and the time you want. We confirm by phone or message.",
+            "lead_time": "We need at least 2 hours notice",
+            "cancellation": "Cancel free of charge up to 1 hour before your appointment"
+        },
+        "policies": {
+            "refunds": "If you are not happy with the service, tell us within 24 hours and we will fix it or refund you.",
+            "returns": "Unused items can be returned within 7 days with the receipt.",
+            "warranty": "Service A and B come with a 30-day guarantee."
+        },
+        "trust": {
+            "registered_name": "Demo Business Ltd",
+            "registered_since": "2019",
+            "physical_shop": true,
+            "note": "We have a physical shop you can visit, and we never ask for payment before you receive your order."
+        },
+        "how_we_work": [
+            "Choose what you want from our menu.",
+            "Place an order or book an appointment right here in the chat.",
+            "We confirm with you by phone or message.",
+            "Pay on delivery or at the shop (M-Pesa accepted)."
+        ]
+    },
+    "private": {
+        "_readme": "This block is never sent to a customer or to any AI. It must never be returned by an API endpoint.",
+        "owner_name": "Business Owner",
+        "owner_phone": "0700 000 000",
+        "internal_notes": "Supplier invoice terms are 30 days. Do not promise discounts without asking the owner first.",
+        "cost_prices": {
+            "Service A": 250,
+            "Service B": 520,
+            "Service C": 800
+        }
+    }
+}

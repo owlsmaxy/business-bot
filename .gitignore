@@ -1,0 +1,37 @@
+# --- secrets: never commit these ---
+.env
+*.env
+!.env.example
+
+# --- local data: customers, orders, encrypted store ---
+*.db
+*.db-wal
+*.db-shm
+
+# --- downloaded speech model (large, re-downloadable) ---
+models/
+
+# --- python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# --- temp audio from voice notes ---
+tmp_audio/
+*.oga
+*.ogg
+*.wav
+
+# --- scratch / inspection files (never commit) ---
+inspect_output.txt
+git_log.txt
+git_status.txt
+test_output.txt
+test_output2.txt
+import_check.txt
+module_check.txt
+pkg_check.txt
+run_output.txt
+HANDOFF.md
+usage.db

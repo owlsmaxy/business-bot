@@ -1,0 +1,1033 @@
+{
+    "_readme": [
+        "Every entry below is a question the bot can answer with NO internet and NO cost.",
+        "id      : unique name, used in logs. Keep it short and stable.",
+        "intent  : which group the entry belongs to (used for hand-offs, e.g. 'order').",
+        "lang    : 'en' or 'sw'. The bot matches both, whatever language the customer used.",
+        "keywords: single words. If the customer's message contains one, this entry scores points.",
+        "patterns: whole sentences/phrases a customer might type. Close typos still match (fuzzy).",
+        "answer  : exactly what the customer sees. Use \\n for a new line.",
+        "Add, edit or delete entries freely - the bot reloads this file on every message.",
+        "The BEST entries have 4+ keywords and 3+ patterns, including Sheng/Swahili spellings."
+    ],
+    "entries": [
+        {
+            "id": "greet_en",
+            "intent": "greeting",
+            "lang": "en",
+            "keywords": [
+                "hi",
+                "hello",
+                "hey",
+                "habari",
+                "mambo",
+                "sasa",
+                "niaje",
+                "sup"
+            ],
+            "patterns": [
+                "hi",
+                "hello",
+                "hey there",
+                "good morning",
+                "good afternoon",
+                "good evening",
+                "habari yako",
+                "mambo vipi",
+                "sasa"
+            ],
+            "answer": "Hello! Welcome to Demo Business. You can ask me about prices, opening hours, location, delivery or payment. I can also take an order or book an appointment for you."
+        },
+        {
+            "id": "greet_sw",
+            "intent": "greeting",
+            "lang": "sw",
+            "keywords": [
+                "habari",
+                "mambo",
+                "hujambo",
+                "shikamoo",
+                "vipi",
+                "niaje"
+            ],
+            "patterns": [
+                "habari yako",
+                "mambo vipi",
+                "hujambo",
+                "shikamoo",
+                "vipi wewe",
+                "niaje"
+            ],
+            "answer": "Habari! Karibu Demo Business. Unaweza kuniuliza kuhusu bei, saa za kufungua, mahali tulipo, usafirishaji au malipo. Naweza pia kuchukua oda au kukupangia miadi."
+        },
+        {
+            "id": "thanks_en",
+            "intent": "thanks",
+            "lang": "en",
+            "keywords": [
+                "thanks",
+                "thank",
+                "asante",
+                "appreciate",
+                "shukran"
+            ],
+            "patterns": [
+                "thank you",
+                "thanks a lot",
+                "thank you so much",
+                "asante sana",
+                "i appreciate it",
+                "much appreciated"
+            ],
+            "answer": "You are welcome! Anything else I can help with?"
+        },
+        {
+            "id": "thanks_sw",
+            "intent": "thanks",
+            "lang": "sw",
+            "keywords": [
+                "asante",
+                "ahsante",
+                "shukran"
+            ],
+            "patterns": [
+                "asante sana",
+                "ahsante sana",
+                "asante kwa msaada",
+                "nashukuru"
+            ],
+            "answer": "Karibu sana! Kuna kingine ninaweza kukusaidia?"
+        },
+        {
+            "id": "prices_en",
+            "intent": "prices",
+            "lang": "en",
+            "keywords": [
+                "price",
+                "prices",
+                "cost",
+                "charge",
+                "fee",
+                "fees",
+                "rate",
+                "ksh",
+                "shilling",
+                "shillings",
+                "how much"
+            ],
+            "patterns": [
+                "how much is service a",
+                "what are your prices",
+                "price list",
+                "how much do you charge",
+                "what is the cost",
+                "how much for service b",
+                "give me your prices"
+            ],
+            "answer": "Here are our prices:\n- Service A: KES 500\n- Service B: KES 1000\n- Service C: KES 1500\n\nAll prices include VAT. Tell me which one you want and I can start your order."
+        },
+        {
+            "id": "prices_sw",
+            "intent": "prices",
+            "lang": "sw",
+            "keywords": [
+                "bei",
+                "bei gani",
+                "ngapi",
+                "shilingi",
+                "pesa ngapi",
+                "gharama"
+            ],
+            "patterns": [
+                "bei ni ngapi",
+                "bei ya service a",
+                "mnauza ngapi",
+                "ni shilingi ngapi",
+                "gharama ni ngapi",
+                "mnatoza bei gani"
+            ],
+            "answer": "Bei zetu ni hizi:\n- Service A: KES 500\n- Service B: KES 1000\n- Service C: KES 1500\n\nBei zote zinajumuisha VAT. Niambie unataka ipi nianze oda yako."
+        },
+        {
+            "id": "menu_en",
+            "intent": "menu",
+            "lang": "en",
+            "keywords": [
+                "menu",
+                "offer",
+                "offers",
+                "available",
+                "sell",
+                "products",
+                "services",
+                "catalog",
+                "list"
+            ],
+            "patterns": [
+                "what do you sell",
+                "what do you offer",
+                "show me the menu",
+                "what services do you have",
+                "what products do you have",
+                "your catalogue"
+            ],
+            "answer": "We offer three services:\n- Service A (KES 500) - our basic option, about 30 minutes\n- Service B (KES 1000) - our most popular option, about 1 hour\n- Service C (KES 1500) - the full package, about 2 hours\n\nWhich one would you like?"
+        },
+        {
+            "id": "menu_sw",
+            "intent": "menu",
+            "lang": "sw",
+            "keywords": [
+                "mnauza",
+                "huduma",
+                "bidhaa",
+                "orodha",
+                "menu"
+            ],
+            "patterns": [
+                "mnauza nini",
+                "mna huduma gani",
+                "bidhaa zenu ni gani",
+                "orodha ya bidhaa"
+            ],
+            "answer": "Tunatoa huduma tatu:\n- Service A (KES 500) - ya msingi, dakika 30 hivi\n- Service B (KES 1000) - maarufu zaidi, saa moja hivi\n- Service C (KES 1500) - kamili, saa mbili hivi\n\nUnataka ipi?"
+        },
+        {
+            "id": "hours_en",
+            "intent": "hours",
+            "lang": "en",
+            "keywords": [
+                "hours",
+                "open",
+                "opening",
+                "close",
+                "closing",
+                "time",
+                "times",
+                "when"
+            ],
+            "patterns": [
+                "what are your opening hours",
+                "when do you open",
+                "when do you close",
+                "are you open today",
+                "what time do you open",
+                "are you open now"
+            ],
+            "answer": "We are open Monday to Saturday, 8:00 AM to 7:00 PM. We are closed on Sunday and on public holidays."
+        },
+        {
+            "id": "hours_sw",
+            "intent": "hours",
+            "lang": "sw",
+            "keywords": [
+                "saa",
+                "kufungua",
+                "kufunga",
+                "mnafungua",
+                "mnfungua",
+                "mnafunga"
+            ],
+            "patterns": [
+                "mnafungua saa ngapi",
+                "mnafunga saa ngapi",
+                "saa za kazi",
+                "mnfungua lini",
+                "mko wazi leo"
+            ],
+            "answer": "Tunafungua Jumatatu hadi Jumamosi, saa mbili asubuhi (8:00 AM) hadi saa moja jioni (7:00 PM). Jumapili na sikukuu tuko wazi."
+        },
+        {
+            "id": "hours_sunday",
+            "intent": "hours",
+            "lang": "en",
+            "keywords": [
+                "sunday",
+                "jumapili",
+                "holiday",
+                "public holiday",
+                "sikukuu"
+            ],
+            "patterns": [
+                "are you open on sunday",
+                "do you open on sunday",
+                "are you open on public holidays",
+                "mnafungua jumapili"
+            ],
+            "answer": "No, we are closed on Sundays and on public holidays. We open again on Monday at 8:00 AM."
+        },
+        {
+            "id": "location_en",
+            "intent": "location",
+            "lang": "en",
+            "keywords": [
+                "location",
+                "where",
+                "located",
+                "address",
+                "directions",
+                "find",
+                "place",
+                "shop",
+                "premises"
+            ],
+            "patterns": [
+                "where are you located",
+                "where is your shop",
+                "what is your address",
+                "how do i find you",
+                "where are you",
+                "send me your location"
+            ],
+            "answer": "We are on Moi Avenue, Nairobi CBD, opposite the main bus stop. From the bus stop, cross the road and look for the blue sign - we are on the ground floor."
+        },
+        {
+            "id": "location_sw",
+            "intent": "location",
+            "lang": "sw",
+            "keywords": [
+                "mahali",
+                "wapi",
+                "mko wapi",
+                "anwani",
+                "eneo"
+            ],
+            "patterns": [
+                "mko wapi",
+                "mahali mlipo",
+                "anwani yenu ni gani",
+                "nipatie location",
+                "nitawapata wapi"
+            ],
+            "answer": "Tuko Moi Avenue, Nairobi CBD, mkabala na stendi kuu ya matatu. Toka stendi, vuka barabara na utafute bango la bluu - tuko ghorofa ya chini."
+        },
+        {
+            "id": "directions_en",
+            "intent": "location",
+            "lang": "en",
+            "keywords": [
+                "direction",
+                "directions",
+                "landmark",
+                "near",
+                "next to",
+                "opposite",
+                "map"
+            ],
+            "patterns": [
+                "what landmark is near you",
+                "what are you next to",
+                "how do i get there from town",
+                "give me directions"
+            ],
+            "answer": "We are opposite the main bus stop on Moi Avenue, next to the blue sign on the ground floor. If you reach the stage, you are less than a minute away."
+        },
+        {
+            "id": "order_en",
+            "intent": "order",
+            "lang": "en",
+            "keywords": [
+                "order",
+                "buy",
+                "purchase",
+                "want",
+                "need",
+                "take",
+                "ordering"
+            ],
+            "patterns": [
+                "i want to order",
+                "i would like to place an order",
+                "can i order",
+                "i want to buy",
+                "how do i order",
+                "i need service b"
+            ],
+            "answer": "I can take your order right here. Tell me which service you want and how many, for example: Service B, 2. Then send your name and phone number and we will confirm with you."
+        },
+        {
+            "id": "order_sw",
+            "intent": "order",
+            "lang": "sw",
+            "keywords": [
+                "oda",
+                "nunua",
+                "nataka",
+                "kuchukua",
+                "niletee"
+            ],
+            "patterns": [
+                "nataka kuoda",
+                "nataka kununua",
+                "ninaweza kuoda",
+                "nataka huduma",
+                "niletee oda"
+            ],
+            "answer": "Naweza kuchukua oda yako hapa hapa. Niambie unataka huduma ipi na ngapi, kwa mfano: Service B, 2. Kisha nitumie jina lako na namba ya simu tuthibitishe nawe."
+        },
+        {
+            "id": "appointment_en",
+            "intent": "appointment",
+            "lang": "en",
+            "keywords": [
+                "book",
+                "booking",
+                "appointment",
+                "reserve",
+                "schedule",
+                "slot",
+                "miadi"
+            ],
+            "patterns": [
+                "i want to book an appointment",
+                "can i book",
+                "i want to reserve",
+                "book me a slot",
+                "make an appointment"
+            ],
+            "answer": "Sure. Tell me which service you want, and the day and time, for example: Service A, Saturday 10 AM. We need at least 2 hours notice, and we confirm by phone or message."
+        },
+        {
+            "id": "appointment_sw",
+            "intent": "appointment",
+            "lang": "sw",
+            "keywords": [
+                "miadi",
+                "kupanga",
+                "kubook",
+                "book",
+                "nafasi"
+            ],
+            "patterns": [
+                "nataka kupanga miadi",
+                "naweza kubook",
+                "nipe miadi",
+                "nataka nafasi"
+            ],
+            "answer": "Sawa. Niambie unataka huduma ipi, siku na saa, kwa mfano: Service A, Jumamosi saa nne asubuhi. Tunahitaji angalau saa mbili kabla, na tutathibitisha kwa simu au ujumbe."
+        },
+        {
+            "id": "payment_en",
+            "intent": "payment",
+            "lang": "en",
+            "keywords": [
+                "pay",
+                "payment",
+                "paying",
+                "mpesa",
+                "m-pesa",
+                "cash",
+                "card",
+                "lipa",
+                "malipo"
+            ],
+            "patterns": [
+                "how do i pay",
+                "what payment methods do you accept",
+                "can i pay with mpesa",
+                "do you accept card",
+                "can i pay on delivery"
+            ],
+            "answer": "You can pay with Cash, M-Pesa or Card. You pay on delivery or at the shop. We never ask you to send money before you receive your order."
+        },
+        {
+            "id": "payment_sw",
+            "intent": "payment",
+            "lang": "sw",
+            "keywords": [
+                "malipo",
+                "kulipa",
+                "lipa",
+                "mpesa",
+                "pesa",
+                "till",
+                "paybill"
+            ],
+            "patterns": [
+                "ninalipa vipi",
+                "mnapokea malipo gani",
+                "naweza kulipa kwa mpesa",
+                "mnapokea pesa taslimu"
+            ],
+            "answer": "Unaweza kulipa kwa Fedha taslimu, M-Pesa au Kadi. Unalipa wakati wa kuchukua bidhaa au dukani. Hatukuombi utume pesa kabla ya kupokea oda yako."
+        },
+        {
+            "id": "mpesa_en",
+            "intent": "payment",
+            "lang": "en",
+            "keywords": [
+                "mpesa",
+                "m-pesa",
+                "till",
+                "paybill",
+                "number ya kulipia"
+            ],
+            "patterns": [
+                "what is your mpesa number",
+                "what is your till number",
+                "send me your paybill",
+                "mpesa number yenu"
+            ],
+            "answer": "Our M-Pesa number is 0700 000 000. You will get a confirmation message once payment goes through, and we can see it on our side."
+        },
+        {
+            "id": "deposit_en",
+            "intent": "payment",
+            "lang": "en",
+            "keywords": [
+                "deposit",
+                "advance",
+                "upfront",
+                "prepay",
+                "akonto",
+                "before"
+            ],
+            "patterns": [
+                "do i need to pay a deposit",
+                "do you need payment upfront",
+                "must i pay before",
+                "do you want advance payment"
+            ],
+            "answer": "No deposit is needed. You pay when you receive your order or complete your service."
+        },
+        {
+            "id": "delivery_en",
+            "intent": "delivery",
+            "lang": "en",
+            "keywords": [
+                "delivery",
+                "deliver",
+                "shipping",
+                "send",
+                "courier",
+                "drop",
+                "usafirishaji",
+                "kuletewa"
+            ],
+            "patterns": [
+                "do you deliver",
+                "can you deliver to me",
+                "do you do delivery",
+                "how much is delivery",
+                "can you send it to me"
+            ],
+            "answer": "Yes, we deliver. Delivery starts at KES 200 depending on distance, and we deliver same day for orders placed before 3:00 PM. Pickup at the shop is free."
+        },
+        {
+            "id": "delivery_areas_en",
+            "intent": "delivery",
+            "lang": "en",
+            "keywords": [
+                "areas",
+                "area",
+                "deliver to",
+                "cbd",
+                "westlands",
+                "kilimani",
+                "karen",
+                "location"
+            ],
+            "patterns": [
+                "which areas do you deliver to",
+                "do you deliver to westlands",
+                "do you deliver outside nairobi",
+                "delivery areas"
+            ],
+            "answer": "We currently deliver to Nairobi CBD, Westlands, Kilimani and Karen. If you are outside those areas, tell me where you are and I will ask the owner."
+        },
+        {
+            "id": "delivery_sw",
+            "intent": "delivery",
+            "lang": "sw",
+            "keywords": [
+                "usafirishaji",
+                "kuletewa",
+                "mnaleta",
+                "delivery",
+                "bei ya usafiri"
+            ],
+            "patterns": [
+                "mnadeliver",
+                "mnaleta hadi kwangu",
+                "usafirishaji ni bei gani",
+                "mnadeliver wapi"
+            ],
+            "answer": "Ndiyo, tunadeliver. Usafirishaji unaanza KES 200 kutegemea umbali, na tunaleta siku hiyo hiyo kwa oda za kabla ya saa tisa alasiri (3:00 PM). Kuchukua dukani ni bure."
+        },
+        {
+            "id": "refund_en",
+            "intent": "refund",
+            "lang": "en",
+            "keywords": [
+                "refund",
+                "money back",
+                "return money",
+                "compensation",
+                "reimburse",
+                "kurudishiwa"
+            ],
+            "patterns": [
+                "can i get a refund",
+                "i want my money back",
+                "how do refunds work",
+                "will you refund me"
+            ],
+            "answer": "If you are not happy with the service, tell us within 24 hours and we will fix it or refund you. Bring your receipt or the order number so we can find your record quickly."
+        },
+        {
+            "id": "refund_sw",
+            "intent": "refund",
+            "lang": "sw",
+            "keywords": [
+                "kurudisha",
+                "kurudishiwa",
+                "pesa zangu",
+                "fidia",
+                "refund"
+            ],
+            "patterns": [
+                "naweza kurudishiwa pesa",
+                "nataka pesa zangu",
+                "mnanirudishia pesa",
+                "fidia ya pesa"
+            ],
+            "answer": "Kama hukufurahishwa na huduma, tueleze ndani ya saa 24 na tutarekebisha au tukurejeshee pesa. Lete risiti au namba ya oda tupate rekodi yako haraka."
+        },
+        {
+            "id": "returns_en",
+            "intent": "refund",
+            "lang": "en",
+            "keywords": [
+                "return",
+                "returning",
+                "exchange",
+                "swap",
+                "wrong item"
+            ],
+            "patterns": [
+                "can i return an item",
+                "can i exchange this",
+                "i want to return what i bought",
+                "what is your return policy"
+            ],
+            "answer": "Unused items can be returned within 7 days if you have the receipt. If we gave you the wrong item, come back and we will swap it at no cost."
+        },
+        {
+            "id": "warranty_en",
+            "intent": "warranty",
+            "lang": "en",
+            "keywords": [
+                "warranty",
+                "guarantee",
+                "guaranteed",
+                "dhamana",
+                "warranties"
+            ],
+            "patterns": [
+                "do you offer a warranty",
+                "is there a guarantee",
+                "what if it breaks",
+                "how long is the guarantee"
+            ],
+            "answer": "Yes. Service A and Service B come with a 30-day guarantee. If something goes wrong within 30 days, come back and we will fix it at no extra cost."
+        },
+        {
+            "id": "legit_en",
+            "intent": "trust",
+            "lang": "en",
+            "keywords": [
+                "legit",
+                "scam",
+                "genuine",
+                "real",
+                "trust",
+                "genuine",
+                "registered",
+                "fraud",
+                "fake"
+            ],
+            "patterns": [
+                "is this business legit",
+                "are you a scam",
+                "is this genuine",
+                "can i trust you",
+                "are you real",
+                "is this a fraud"
+            ],
+            "answer": "Fair question. Demo Business Ltd has been registered since 2019 and we have a physical shop on Moi Avenue you can walk into. We never ask for payment before you receive your order, and you can always call us on 0700 000 000 to confirm."
+        },
+        {
+            "id": "legit_sw",
+            "intent": "trust",
+            "lang": "sw",
+            "keywords": [
+                "utapeli",
+                "laghai",
+                "kweli",
+                "halisi",
+                "kuaminika",
+                "msaada"
+            ],
+            "patterns": [
+                "hii ni biashara ya ukweli",
+                "msiniangushe",
+                "hii si utapeli",
+                "mnaweza kuaminika",
+                "ni wakweli"
+            ],
+            "answer": "Swali zuri. Demo Business Ltd imesajiliwa tangu 2019 na tuna duka halisi Moi Avenue unaloweza kufika. Hatukuombi utume pesa kabla ya kupokea oda yako, na unaweza kupiga 0700 000 000 kuthibitisha."
+        },
+        {
+            "id": "contact_en",
+            "intent": "contact",
+            "lang": "en",
+            "keywords": [
+                "contact",
+                "phone",
+                "number",
+                "call",
+                "reach",
+                "email",
+                "simu",
+                "namba"
+            ],
+            "patterns": [
+                "how do i contact you",
+                "what is your phone number",
+                "can i call you",
+                "give me your number",
+                "how can i reach you"
+            ],
+            "answer": "You can call or message us on 0700 000 000. You can also reach us on WhatsApp using the same number. We reply during opening hours, Monday to Saturday, 8 AM to 7 PM."
+        },
+        {
+            "id": "contact_sw",
+            "intent": "contact",
+            "lang": "sw",
+            "keywords": [
+                "simu",
+                "namba",
+                "kupiga",
+                "kuwasiliana",
+                "wasiliana",
+                "barua pepe"
+            ],
+            "patterns": [
+                "ninawasiliana vipi",
+                "namba yenu ni gani",
+                "naweza kupiga simu",
+                "nipe namba yenu"
+            ],
+            "answer": "Unaweza kupiga au kutuma ujumbe kwa 0700 000 000. Unaweza pia kutupata kwa WhatsApp kwa namba hiyo hiyo. Tunajibu wakati wa kazi, Jumatatu hadi Jumamosi, 8 AM hadi 7 PM."
+        },
+        {
+            "id": "whatsapp_en",
+            "intent": "contact",
+            "lang": "en",
+            "keywords": [
+                "whatsapp",
+                "wa",
+                "chat",
+                "text"
+            ],
+            "patterns": [
+                "do you have whatsapp",
+                "can i whatsapp you",
+                "is this whatsapp",
+                "give me your whatsapp number"
+            ],
+            "answer": "Yes, you can WhatsApp us on 0700 000 000. Send your question or order there and we will reply during opening hours."
+        },
+        {
+            "id": "complaint_en",
+            "intent": "complaint",
+            "lang": "en",
+            "keywords": [
+                "complaint",
+                "complain",
+                "bad",
+                "poor",
+                "slow",
+                "rude",
+                "disappointed",
+                "angry",
+                "useless",
+                "terrible",
+                "lalamiko"
+            ],
+            "patterns": [
+                "i want to complain",
+                "your service was bad",
+                "i am not happy",
+                "this is unacceptable",
+                "you are too slow",
+                "i was treated badly"
+            ],
+            "answer": "I am sorry about that, and thank you for telling us. Please describe what happened, and if you have an order number include it. I will pass this straight to the owner, who will follow up with you on 0700 000 000."
+        },
+        {
+            "id": "complaint_sw",
+            "intent": "complaint",
+            "lang": "sw",
+            "keywords": [
+                "lalamiko",
+                "kulalamika",
+                "mbaya",
+                "polepole",
+                "sijafurahishwa",
+                "hasira",
+                "nimechoshwa"
+            ],
+            "patterns": [
+                "nataka kulalamika",
+                "huduma yenu ni mbaya",
+                "sijafurahishwa",
+                "mmekuwa wazito",
+                "nimeharibiwa"
+            ],
+            "answer": "Pole sana, na asante kwa kutujulisha. Tafadhali eleza kilichotokea, na kama una namba ya oda iweke. Nitawasilisha hili kwa mmiliki moja kwa moja, na atakufuatilia kwa 0700 000 000."
+        },
+        {
+            "id": "human_en",
+            "intent": "human",
+            "lang": "en",
+            "keywords": [
+                "human",
+                "owner",
+                "person",
+                "someone",
+                "manager",
+                "real person",
+                "talk to",
+                "mmiliki",
+                "mtu"
+            ],
+            "patterns": [
+                "i want to talk to a human",
+                "let me speak to the owner",
+                "connect me to someone",
+                "i need a real person",
+                "call me"
+            ],
+            "answer": "Of course. I can pass your message to the owner and they will get back to you. Please send your name and phone number, and a short note on what you need. You can also call 0700 000 000 directly."
+        },
+        {
+            "id": "human_sw",
+            "intent": "human",
+            "lang": "sw",
+            "keywords": [
+                "mmiliki",
+                "mtu",
+                "meneja",
+                "kuongea",
+                "kupiga",
+                "nipigie"
+            ],
+            "patterns": [
+                "nataka kuongea na mtu",
+                "nipelekee mmiliki",
+                "naitaji mtu wa kuzungumza naye",
+                "nipigie simu"
+            ],
+            "answer": "Sawa. Naweza kumpelekea mmiliki ujumbe wako na atakurudishia. Tafadhali nitumie jina lako, namba ya simu, na maelezo mafupi ya unachohitaji. Unaweza pia kupiga 0700 000 000 moja kwa moja."
+        },
+        {
+            "id": "cancel_booking_en",
+            "intent": "cancel_booking",
+            "lang": "en",
+            "keywords": [
+                "cancel",
+                "cancellation",
+                "postpone",
+                "reschedule",
+                "ghairi",
+                "kughairi"
+            ],
+            "patterns": [
+                "i want to cancel my booking",
+                "can i reschedule",
+                "cancel my appointment",
+                "i need to postpone",
+                "how do i cancel"
+            ],
+            "answer": "No problem. Tell me your booking number or the name you booked with, and I will pass the cancellation to the owner. Cancellation is free up to 1 hour before your appointment."
+        },
+        {
+            "id": "cancel_booking_sw",
+            "intent": "cancel_booking",
+            "lang": "sw",
+            "keywords": [
+                "kughairi",
+                "kuahirisha",
+                "kubadilisha",
+                "ghairi",
+                "kufuta"
+            ],
+            "patterns": [
+                "nataka kughairi miadi",
+                "naweza kuahirisha",
+                "futa miadi yangu",
+                "nataka kubadilisha siku"
+            ],
+            "answer": "Hakuna shida. Niambie namba ya miadi yako au jina ulilotumia, na nitawasilisha kughairi kwa mmiliki. Kughairi ni bure hadi saa moja kabla ya miadi yako."
+        },
+        {
+            "id": "about_en",
+            "intent": "about",
+            "lang": "en",
+            "keywords": [
+                "about",
+                "who",
+                "company",
+                "business",
+                "story",
+                "since",
+                "kuhusu"
+            ],
+            "patterns": [
+                "tell me about your business",
+                "who are you",
+                "how long have you been around",
+                "what is this business"
+            ],
+            "answer": "Demo Business is a small, family-run business on Moi Avenue in Nairobi. We have been operating since 2019, serving walk-in customers and taking orders by chat."
+        },
+        {
+            "id": "about_sw",
+            "intent": "about",
+            "lang": "sw",
+            "keywords": [
+                "kuhusu",
+                "biashara",
+                "kampuni",
+                "tangu",
+                "historia"
+            ],
+            "patterns": [
+                "niambie kuhusu biashara yenu",
+                "nyinyi ni nani",
+                "mmekuwa muda gani",
+                "biashara hii ni nini"
+            ],
+            "answer": "Demo Business ni biashara ndogo ya kifamilia iliyo Moi Avenue, Nairobi. Tumekuwa tukifanya kazi tangu 2019, tukihudumia wateja wa kuja na kuchukua oda kwa chat."
+        },
+        {
+            "id": "receipt_en",
+            "intent": "receipt",
+            "lang": "en",
+            "keywords": [
+                "receipt",
+                "invoice",
+                "risiti",
+                "proof",
+                "statement"
+            ],
+            "patterns": [
+                "can i get a receipt",
+                "do you give receipts",
+                "i need an invoice",
+                "send me my receipt"
+            ],
+            "answer": "Yes, you get a receipt for every order. Give the order number and we will send it to you on WhatsApp or hand it to you at the shop."
+        },
+        {
+            "id": "discount_en",
+            "intent": "discount",
+            "lang": "en",
+            "keywords": [
+                "discount",
+                "cheaper",
+                "reduce",
+                "negotiate",
+                "offer",
+                "punguza",
+                "bei ya mwisho"
+            ],
+            "patterns": [
+                "can you give me a discount",
+                "is the price negotiable",
+                "can you reduce the price",
+                "any offer for me",
+                "last price"
+            ],
+            "answer": "Our prices are fixed, but for larger orders the owner can sometimes do better. Tell me how many you need and I will ask. I will not promise a discount myself."
+        },
+        {
+            "id": "discount_sw",
+            "intent": "discount",
+            "lang": "sw",
+            "keywords": [
+                "punguza",
+                "bei ya mwisho",
+                "nafuu",
+                "kupunguza",
+                "offer",
+                "msamaha"
+            ],
+            "patterns": [
+                "naweza kupunguziwa",
+                "bei ni ya mwisho",
+                "nipunguzie kidogo",
+                "kuna ofa yoyote",
+                "naomba bei ya kirafiki"
+            ],
+            "answer": "Bei zetu ni za kudumu, lakini kwa oda kubwa mmiliki anaweza kusaidia kidogo. Niambie unahitaji ngapi na nitamuuliza. Mizigo hii siwezi kuahidi punguzo mimi mwenyewe."
+        },
+        {
+            "id": "parking_en",
+            "intent": "location",
+            "lang": "en",
+            "keywords": [
+                "parking",
+                "park",
+                "car",
+                "maegesho"
+            ],
+            "patterns": [
+                "is there parking",
+                "where can i park",
+                "do you have parking space"
+            ],
+            "answer": "There is paid street parking along Moi Avenue, and a public car park about two minutes away. Parking is easiest before 10 AM."
+        },
+        {
+            "id": "open_now_en",
+            "intent": "hours",
+            "lang": "en",
+            "keywords": [
+                "now",
+                "currently",
+                "right now",
+                "still open",
+                "closed"
+            ],
+            "patterns": [
+                "are you open right now",
+                "are you still open",
+                "is the shop open now",
+                "are you closed now"
+            ],
+            "answer": "We are open Monday to Saturday from 8:00 AM to 7:00 PM, and closed on Sunday. If you message outside those hours the owner will reply on the next working day."
+        },
+        {
+            "id": "language_sw",
+            "intent": "language",
+            "lang": "sw",
+            "keywords": [
+                "kiswahili",
+                "swahili",
+                "lugha",
+                "kingereza",
+                "english"
+            ],
+            "patterns": [
+                "unazungumza kiswahili",
+                "naweza kuzungumza kiswahili",
+                "speak swahili",
+                "can we talk in swahili",
+                "lugha gani"
+            ],
+            "answer": "Ndiyo, naweza kuzungumza Kiswahili. Uliza kwa Kiswahili au Kiingereza, vyote ni sawa kwangu."
+        }
+    ]
+}

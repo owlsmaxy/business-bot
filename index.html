@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Maxi | Auto-Reply Chatbot for Small Businesses in Kenya</title>
+    <meta name="description"
+        content="Maxi is a chatbot that answers customer questions, takes orders and books appointments for small businesses on Telegram, WhatsApp and websites. Built by MaxiAlts in Nairobi, Kenya.">
+    <meta name="author" content="MaxiAlts">
+    <meta name="theme-color" content="#0b1020">
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta name="referrer" content="no-referrer">
+    <link rel="canonical" href="https://maxialts.github.io/maxi-bot/">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Maxi | Auto-Reply Chatbot for Small Businesses">
+    <meta property="og:description"
+        content="Answers prices, hours and location, takes orders and books appointments. Try the live demo.">
+    <meta property="og:url" content="https://maxialts.github.io/maxi-bot/">
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap"
+        rel="stylesheet">
+    <script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Maxi","applicationCategory":"BusinessApplication","operatingSystem":"Telegram, WhatsApp, Web","description":"Auto-reply chatbot for small businesses that answers questions, takes orders and books appointments.","author":{"@type":"Person","name":"MaxiAlts","url":"https://github.com/MaxiAlts"},"areaServed":"KE"}
+</script>
+    <style>
+        :root {
+            --bg: #0b1020;
+            --s1: #121a33;
+            --s2: #1b2650;
+            --tx: #e8ecff;
+            --mu: #9aa6d1;
+            --cy: #5ee7ff;
+            --vi: #8b7bff;
+            --am: #ffc857;
+            --pk: #ff7aa8;
+            --ff: 'DM Sans', system-ui, sans-serif;
+            --fh: 'Sora', 'DM Sans', system-ui, sans-serif
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0
+        }
+
+        html {
+            scroll-behavior: smooth
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--tx);
+            font: 17px/1.6 var(--ff);
+            -webkit-font-smoothing: antialiased
+        }
+
+        a {
+            color: var(--cy)
+        }
+
+        :focus-visible {
+            outline: 3px solid var(--cy);
+            outline-offset: 3px
+        }
+
+        .w {
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 0 22px
+        }
+
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            background: #0b1020e6;
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid #ffffff14
+        }
+
+        nav .w {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 60px
+        }
+
+        nav b {
+            font: 800 20px var(--fh)
+        }
+
+        nav div a {
+            color: var(--mu);
+            text-decoration: none;
+            margin-left: 20px;
+            font-size: 15px
+        }
+
+        nav div a:hover {
+            color: var(--tx)
+        }
+
+        h1,
+        h2,
+        h3 {
+            font-family: var(--fh);
+            line-height: 1.15
+        }
+
+        h1 {
+            font-size: clamp(34px, 5.5vw, 56px);
+            font-weight: 800;
+            letter-spacing: -.02em
+        }
+
+        h2 {
+            font-size: clamp(26px, 4vw, 38px);
+            margin-bottom: 12px
+        }
+
+        section {
+            padding: 72px 0
+        }
+
+        .lead {
+            color: var(--mu);
+            font-size: 19px;
+            max-width: 30em;
+            margin: 18px 0 28px
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 13px 22px;
+            border-radius: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            border: 2px solid var(--cy);
+            color: var(--cy);
+            cursor: pointer;
+            background: none;
+            font: 700 16px var(--ff)
+        }
+
+        .btn.main {
+            background: var(--cy);
+            color: #04111a
+        }
+
+        .btn+.btn {
+            margin-left: 10px
+        }
+
+        .hero {
+            display: grid;
+            grid-template-columns: 1.05fr 1fr;
+            gap: 44px;
+            align-items: center;
+            padding: 56px 0 40px
+        }
+
+        .panel {
+            background: var(--s1);
+            border: 1px solid #ffffff1a;
+            border-radius: 28px;
+            padding: 22px 20px 18px
+        }
+
+        /* mascot */
+        .maxi {
+            position: relative;
+            width: 200px;
+            margin: 0 auto;
+            display: grid;
+            justify-items: center
+        }
+
+        .antenna {
+            width: 6px;
+            height: 20px;
+            background: var(--s2);
+            position: relative
+        }
+
+        .antenna::after {
+            content: "";
+            position: absolute;
+            top: -10px;
+            left: -5px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--cy);
+            box-shadow: 0 0 14px var(--cy)
+        }
+
+        .head {
+            width: 200px;
+            height: 140px;
+            background: linear-gradient(#e8ecff, #b9c3ee);
+            border-radius: 44px;
+            padding: 13px
+        }
+
+        .screen {
+            position: relative;
+            height: 100%;
+            background: #050814;
+            border-radius: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 34px;
+            padding-bottom: 18px;
+            overflow: hidden
+        }
+
+        .eye {
+            width: 30px;
+            height: 40px;
+            background: var(--cy);
+            border-radius: 50%;
+            transition: all .25s;
+            animation: blink 5s infinite
+        }
+
+        .mouth {
+            position: absolute;
+            bottom: 18px;
+            left: 50%;
+            translate: -50% 0;
+            width: 22px;
+            height: 6px;
+            border-radius: 6px;
+            background: var(--cy);
+            transition: all .25s
+        }
+
+        .fx::before,
+        .fx::after {
+            position: absolute;
+            color: var(--cy);
+            font: 700 22px var(--fh)
+        }
+
+        .fx::before {
+            right: 14px;
+            top: 8px
+        }
+
+        .body {
+            width: 110px;
+            height: 44px;
+            margin-top: -4px;
+            background: linear-gradient(#b9c3ee, #8f9cd6);
+            border-radius: 0 0 30px 30px
+        }
+
+        .arm {
+            position: absolute;
+            right: 6px;
+            top: 150px;
+            width: 18px;
+            height: 52px;
+            background: #b9c3ee;
+            border-radius: 10px;
+            transform-origin: top center;
+            rotate: -14deg
+        }
+
+        .say {
+            margin: 14px auto 4px;
+            width: max-content;
+            max-width: 100%;
+            background: var(--s2);
+            padding: 6px 16px;
+            border-radius: 99px;
+            font-size: 15px;
+            text-align: center
+        }
+
+        @keyframes blink {
+
+            0%,
+            92%,
+            100% {
+                scale: 1
+            }
+
+            95% {
+                scale: 1 .1
+            }
+        }
+
+        @keyframes nod {
+            50% {
+                transform: translateY(-7px)
+            }
+        }
+
+        @keyframes shk {
+            25% {
+                transform: rotate(-5deg)
+            }
+
+            75% {
+                transform: rotate(5deg)
+            }
+        }
+
+        @keyframes bow {
+            50% {
+                transform: rotate(7deg) translateY(6px)
+            }
+        }
+
+        @keyframes fl {
+            0% {
+                opacity: 0;
+                transform: translateY(8px)
+            }
+
+            50% {
+                opacity: 1
+            }
+
+            100% {
+                opacity: 0;
+                transform: translateY(-14px)
+            }
+        }
+
+        @keyframes beat {
+            50% {
+                scale: 1.18
+            }
+        }
+
+        @keyframes wave {
+            50% {
+                rotate: -75deg
+            }
+        }
+
+        @keyframes drop {
+            0% {
+                opacity: 0;
+                transform: translateY(0)
+            }
+
+            30% {
+                opacity: 1
+            }
+
+            100% {
+                opacity: 0;
+                transform: translateY(26px)
+            }
+        }
+
+        .nod .head {
+            animation: nod .6s 2
+        }
+
+        .shake .head {
+            animation: shk .5s 2
+        }
+
+        .bow .head {
+            animation: bow 1.2s 1
+        }
+
+        [data-mood=happy] .eye,
+        [data-mood=welcome] .eye {
+            height: 16px;
+            width: 36px;
+            background: none;
+            border-top: 9px solid var(--cy);
+            border-radius: 36px 36px 0 0
+        }
+
+        [data-mood=happy] .mouth,
+        [data-mood=welcome] .mouth,
+        [data-mood=love] .mouth {
+            width: 40px;
+            height: 20px;
+            background: none;
+            border-bottom: 6px solid var(--cy);
+            border-radius: 0 0 40px 40px
+        }
+
+        [data-mood=welcome] .arm {
+            animation: wave .6s 4
+        }
+
+        [data-mood=thinking] .eye {
+            width: 20px;
+            height: 24px;
+            transform: translate(10px, -10px)
+        }
+
+        [data-mood=thinking] .mouth {
+            width: 14px;
+            height: 14px;
+            background: none;
+            border: 5px solid var(--cy);
+            transform: translateX(14px)
+        }
+
+        [data-mood=thinking] .fx::before {
+            content: "•••";
+            animation: fl 1.2s infinite
+        }
+
+        [data-mood=surprised] .eye {
+            width: 40px;
+            height: 52px
+        }
+
+        [data-mood=surprised] .mouth {
+            width: 24px;
+            height: 30px;
+            background: none;
+            border: 6px solid var(--cy)
+        }
+
+        [data-mood=sleepy] .eye {
+            height: 5px;
+            width: 36px;
+            border-radius: 5px
+        }
+
+        [data-mood=sleepy] .mouth {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%
+        }
+
+        [data-mood=sleepy] .fx::before {
+            content: "z Z";
+            animation: fl 2.4s infinite
+        }
+
+        [data-mood=love] .eye {
+            background: none;
+            width: auto;
+            height: auto;
+            animation: beat 1s infinite
+        }
+
+        [data-mood=love] .eye::before {
+            content: "♥";
+            color: var(--pk);
+            font-size: 46px;
+            line-height: 1;
+            text-shadow: 0 0 12px var(--pk)
+        }
+
+        [data-mood=confused] .l {
+            width: 22px;
+            height: 22px;
+            transform: translateY(8px)
+        }
+
+        [data-mood=confused] .r {
+            width: 38px;
+            height: 48px;
+            transform: rotate(-10deg)
+        }
+
+        [data-mood=confused] .mouth {
+            width: 34px;
+            transform: rotate(-8deg)
+        }
+
+        [data-mood=confused] .fx::before {
+            content: "?"
+        }
+
+        [data-mood=sad] .eye {
+            width: 28px;
+            height: 30px
+        }
+
+        [data-mood=sad] .l {
+            transform: rotate(18deg)
+        }
+
+        [data-mood=sad] .r {
+            transform: rotate(-18deg)
+        }
+
+        [data-mood=sad] .mouth {
+            width: 36px;
+            height: 16px;
+            background: none;
+            border-top: 6px solid var(--cy);
+            border-radius: 36px 36px 0 0;
+            bottom: 14px
+        }
+
+        [data-mood=sad] .fx::after {
+            content: "";
+            width: 10px;
+            height: 14px;
+            background: #6cf;
+            border-radius: 50%;
+            left: 46px;
+            top: 58%;
+            animation: drop 1.6s infinite
+        }
+
+        [data-mood=sorry] .eye {
+            height: 14px;
+            width: 34px;
+            background: none;
+            border-bottom: 8px solid var(--cy);
+            border-radius: 0 0 34px 34px
+        }
+
+        [data-mood=sorry] .mouth {
+            width: 24px;
+            height: 10px;
+            background: none;
+            border-top: 5px solid var(--cy);
+            border-radius: 24px 24px 0 0;
+            bottom: 14px
+        }
+
+        .moods {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: center;
+            margin: 8px 0 14px
+        }
+
+        .moods button,
+        .chips button {
+            background: var(--s2);
+            color: var(--tx);
+            border: 0;
+            border-radius: 99px;
+            padding: 5px 12px;
+            font: 500 13px var(--ff);
+            cursor: pointer
+        }
+
+        .moods button:hover,
+        .chips button:hover {
+            background: var(--vi)
+        }
+
+        /* chat */
+        #log {
+            height: 210px;
+            overflow: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 12px;
+            background: #0b1020;
+            border-radius: 16px
+        }
+
+        .b {
+            max-width: 85%;
+            padding: 8px 13px;
+            border-radius: 16px;
+            font-size: 15px;
+            line-height: 1.45;
+            white-space: pre-line
+        }
+
+        .bot {
+            background: var(--s2);
+            border-bottom-left-radius: 4px
+        }
+
+        .me {
+            background: var(--cy);
+            color: #04111a;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px
+        }
+
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin: 10px 0
+        }
+
+        #chat {
+            display: flex;
+            gap: 8px
+        }
+
+        #chat input {
+            flex: 1;
+            min-width: 0;
+            padding: 11px 14px;
+            border-radius: 12px;
+            border: 2px solid var(--s2);
+            background: #0b1020;
+            color: var(--tx);
+            font: 16px var(--ff)
+        }
+
+        .note {
+            color: var(--mu);
+            font-size: 13px;
+            margin-top: 8px
+        }
+
+        .lnk {
+            background: none;
+            border: 0;
+            color: var(--cy);
+            text-decoration: underline;
+            cursor: pointer;
+            font: inherit;
+            padding: 0
+        }
+
+        /* sections */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 18px;
+            margin-top: 28px
+        }
+
+        .f {
+            border-left: 3px solid var(--vi);
+            padding: 4px 0 4px 16px
+        }
+
+        .f h3 {
+            font-size: 18px;
+            margin-bottom: 4px
+        }
+
+        .f p,
+        .step p {
+            color: var(--mu);
+            font-size: 15px
+        }
+
+        .step {
+            background: var(--s1);
+            border-radius: 18px;
+            padding: 20px
+        }
+
+        .step b {
+            font: 800 28px var(--fh);
+            color: var(--cy)
+        }
+
+        .plans {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 18px;
+            margin-top: 28px;
+            align-items: stretch
+        }
+
+        .plan {
+            background: var(--s1);
+            border-radius: 22px;
+            padding: 26px;
+            border: 1px solid #ffffff14;
+            display: flex;
+            flex-direction: column
+        }
+
+        .plan.pop {
+            border: 2px solid var(--cy);
+            background: var(--s2)
+        }
+
+        .price {
+            font: 800 32px var(--fh);
+            color: var(--am);
+            margin: 8px 0
+        }
+
+        .plan ul {
+            padding-left: 20px;
+            color: var(--mu);
+            font-size: 15px;
+            margin: 10px 0 20px;
+            flex: 1
+        }
+
+        details {
+            background: var(--s1);
+            border-radius: 14px;
+            padding: 14px 18px;
+            margin-top: 10px
+        }
+
+        summary {
+            cursor: pointer;
+            font-weight: 700
+        }
+
+        details p {
+            color: var(--mu);
+            margin-top: 8px;
+            font-size: 15px
+        }
+
+        .cf {
+            display: grid;
+            gap: 12px;
+            max-width: 520px;
+            margin-top: 22px
+        }
+
+        .cf input,
+        .cf textarea {
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 2px solid var(--s2);
+            background: var(--s1);
+            color: var(--tx);
+            font: 16px var(--ff)
+        }
+
+        footer {
+            border-top: 1px solid #ffffff14;
+            padding: 28px 0;
+            color: var(--mu);
+            font-size: 14px;
+            text-align: center
+        }
+
+        @media(max-width:820px) {
+            .hero {
+                grid-template-columns: 1fr
+            }
+
+            nav div a:nth-child(n+4) {
+                display: none
+            }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            * {
+                animation: none !important;
+                scroll-behavior: auto !important
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav>
+        <div class="w"><b>Maxi</b>
+            <div><a href="#features">Features</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a
+                    href="#faq">FAQ</a><a href="#contact">Contact</a></div>
+        </div>
+    </nav>
+
+    <main>
+        <div class="w hero">
+            <div>
+                <h1>Maxi answers your customers while you run the business.</h1>
+                <p class="lead">A chatbot for small businesses that shares prices, hours and location, takes orders, and
+                    books appointments, day and night.</p>
+                <a class="btn main" href="#demo">Try the live demo</a><a class="btn" href="https://wa.me/254142914469"
+                    target="_blank" rel="noopener">Chat on WhatsApp</a>
+            </div>
+            <div class="panel" id="demo">
+                <div class="maxi" id="maxi" data-mood="welcome" aria-hidden="true">
+                    <div class="antenna"></div>
+                    <div class="head">
+                        <div class="screen">
+                            <div class="eye l"></div>
+                            <div class="eye r"></div>
+                            <div class="mouth"></div>
+                            <div class="fx"></div>
+                        </div>
+                    </div>
+                    <div class="body"></div>
+                    <div class="arm"></div>
+                </div>
+                <div class="say" id="say" role="status">Welcome back!</div>
+                <div id="log" aria-live="polite"></div>
+                <div class="chips" id="chips"><button data-q="menu">Menu</button><button
+                        data-q="opening hours">Hours</button><button data-q="where are you">Location</button><button
+                        data-q="order 2 cappuccino and a sandwich">Order</button><button
+                        data-q="book a table at 7pm">Book a table</button></div>
+                <form id="chat"><input id="msg" autocomplete="off" aria-label="Message Maxi"
+                        placeholder="Ask Maxi anything…"><button class="btn main" type="submit">Send</button></form>
+                <p class="note">Demo for a sample business, Brew &amp; Bite Café. Maxi is set up with each client’s own
+                    details. Your chat is saved only in this browser. <button class="lnk" id="clr" type="button">Clear
+                        chat</button></p>
+            </div>
+        </div>
+
+        <section id="features">
+            <div class="w">
+                <h2>What Maxi does for your business</h2>
+                <div class="grid">
+                    <div class="f">
+                        <h3>Answers common questions</h3>
+                        <p>Prices, opening hours and location, so you stop repeating yourself.</p>
+                    </div>
+                    <div class="f">
+                        <h3>Takes simple orders</h3>
+                        <p>Customers order in chat and the order goes straight to the owner.</p>
+                    </div>
+                    <div class="f">
+                        <h3>Books appointments</h3>
+                        <p>Maxi asks for a time and confirms the booking.</p>
+                    </div>
+                    <div class="f">
+                        <h3>Remembers</h3>
+                        <p>Appointments and customer details are saved, not lost in a chat.</p>
+                    </div>
+                    <div class="f">
+                        <h3>Works where customers are</h3>
+                        <p>Telegram, WhatsApp and your website.</p>
+                    </div>
+                    <div class="f">
+                        <h3>Teaches customers</h3>
+                        <p>Explains how your business works so people know what to ask for.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="how">
+            <div class="w">
+                <h2>How it works</h2>
+                <div class="grid">
+                    <div class="step"><b>1</b>
+                        <h3>Tell me about your business</h3>
+                        <p>Your products, prices, hours and location.</p>
+                    </div>
+                    <div class="step"><b>2</b>
+                        <h3>I set up Maxi</h3>
+                        <p>Maxi learns your details and your way of talking to customers.</p>
+                    </div>
+                    <div class="step"><b>3</b>
+                        <h3>Connect it</h3>
+                        <p>Maxi goes live on Telegram, WhatsApp or your website.</p>
+                    </div>
+                    <div class="step"><b>4</b>
+                        <h3>Customers chat</h3>
+                        <p>Maxi replies instantly and sends you the orders.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="pricing">
+            <div class="w">
+                <h2>Pricing</h2>
+                <p class="lead" style="margin-bottom:0">Pick a plan that fits your business. All prices in Kenyan
+                    shillings.</p>
+                <div class="plans">
+                    <!-- EDIT: replace "KES ___" with your own prices, and change the lists to match what you offer -->
+                    <div class="plan">
+                        <h3>Starter</h3>
+                        <div class="price">KES ___</div>
+                        <ul>
+                            <li>Maxi on one app (Telegram)</li>
+                            <li>Prices, hours and location answers</li>
+                            <li>Simple orders</li>
+                        </ul><a class="btn" href="#contact">Choose Starter</a>
+                    </div>
+                    <div class="plan pop">
+                        <h3>Business</h3>
+                        <div class="price">KES ___</div>
+                        <ul>
+                            <li>Everything in Starter</li>
+                            <li>Appointment booking</li>
+                            <li>Orders sent to the owner</li>
+                            <li>Second app (WhatsApp or website)</li>
+                        </ul><a class="btn main" href="#contact">Choose Business</a>
+                    </div>
+                    <div class="plan">
+                        <h3>Pro</h3>
+                        <div class="price">KES ___</div>
+                        <ul>
+                            <li>Everything in Business</li>
+                            <li>Saves appointments and customer data</li>
+                            <li>Telegram, WhatsApp and website</li>
+                            <li>Custom setup for your brand</li>
+                        </ul><a class="btn" href="#contact">Choose Pro</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="faq">
+            <div class="w">
+                <h2>Questions</h2>
+                <details>
+                    <summary>Do my customers need to install anything?</summary>
+                    <p>No. They chat with Maxi in an app they already use.</p>
+                </details>
+                <details>
+                    <summary>Which apps does Maxi work on?</summary>
+                    <p>Telegram first. WhatsApp and website chat are being added, so ask for the current status when you
+                        get in touch.</p>
+                </details>
+                <details>
+                    <summary>Can Maxi use my own prices and menu?</summary>
+                    <p>Yes. The café in the demo is a sample. Your Maxi uses your products, prices and hours.</p>
+                </details>
+                <details>
+                    <summary>What happens when Maxi can’t answer?</summary>
+                    <p>Maxi says so and passes the question to you.</p>
+                </details>
+            </div>
+        </section>
+
+        <section id="contact">
+            <div class="w">
+                <h2>Get Maxi for your business</h2>
+                <p class="lead" style="margin-bottom:0">Send a message and I will reply on WhatsApp. Or email <a
+                        href="mailto:your-email@example.com">your-email@example.com</a><!-- EDIT: put your real email here (twice) -->.
+                </p>
+                <form class="cf" id="cf">
+                    <input id="cn" required placeholder="Your name" aria-label="Your name">
+                    <input id="cb" required placeholder="Your business" aria-label="Your business">
+                    <textarea id="cm" rows="3" required placeholder="What do you want Maxi to do?"
+                        aria-label="Message"></textarea>
+                    <button class="btn main" type="submit">Send on WhatsApp</button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="w">Built by <a href="https://github.com/MaxiAlts">MaxiAlts</a> in Nairobi, Kenya · <span
+                id="yr"></span></div>
+    </footer>
+
+    <script>
+        const $ = s => document.querySelector(s);
+        const maxi = $('#maxi'), say = $('#say'), log = $('#log'), inp = $('#msg'), chat = $('#chat');
+        const says = {happy: 'Happy to help!', welcome: 'Welcome back!', thinking: 'Let me think…', surprised: 'Oh! Hello!', sleepy: 'zzz…', love: 'Aww, thank you!', confused: 'Hmm, I didn’t get that.', sad: 'Oh no…', sorry: 'I’m so sorry!'};
+        let idleT, moodT;
+        function mood(m, hold) {
+            clearTimeout(moodT); maxi.dataset.mood = m; say.textContent = says[m];
+            maxi.classList.remove('nod', 'shake', 'bow'); void maxi.offsetWidth;
+            if (['happy', 'love', 'welcome'].includes(m)) maxi.classList.add('nod');
+            if (m === 'confused') maxi.classList.add('shake');
+            if (m === 'sorry' || m === 'sad') maxi.classList.add('bow');
+            if (hold) moodT = setTimeout(() => mood('happy'), hold);
+        }
+        function idle() {clearTimeout(idleT); idleT = setTimeout(() => mood('sleepy'), 25000)}
+        function activity() {
+            const was = maxi.dataset.mood === 'sleepy'; idle();
+            if (was) {mood('surprised'); moodT = setTimeout(() => mood('welcome', 2500), 900)}
+        }
+        document.addEventListener('pointerdown', activity);
+        document.addEventListener('visibilitychange', () => {if (!document.hidden) {idle(); mood('welcome', 2500)} });
+        inp.addEventListener('input', () => {activity(); if (inp.value) mood('thinking')});
+
+        const KEY = 'maxi-demo-chat';
+        let hist = [];
+        try {const r = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(r)) hist = r.filter(x => Array.isArray(x) && typeof x[0] === 'string' && (x[1] === 'me' || x[1] === 'bot')).slice(-40)} catch (e) { }
+        function add(t, w, keep = true) {
+            const d = document.createElement('div'); d.className = 'b ' + w; d.textContent = t; log.append(d); log.scrollTop = log.scrollHeight;
+            if (keep) {hist.push([t, w]); hist = hist.slice(-40); try {localStorage.setItem(KEY, JSON.stringify(hist))} catch (e) { } }
+        }
+        const menu = {cappuccino: 250, sandwich: 450, wrap: 380, mandazi: 100, juice: 200};
+        function answer(q) {
+            const t = q.toLowerCase();
+            if (/thank|asante/.test(t)) return ['You’re welcome! Anything else?', 'love', 3500];
+            if (/sorry|bad|slow|angry|complain|wrong/.test(t)) return ['I’m sorry about that. I will tell the owner right away.', 'sorry', 4000];
+            if (/\b(hi|hello|hey|habari|mambo|sasa)\b/.test(t)) return ['Hi! Welcome to Brew & Bite Café. Ask me about the menu, hours, or book a table.', 'happy', 3000];
+            if (/menu|price|cost|how much/.test(t)) return ['Our menu:\nCappuccino KES 250\nChicken sandwich KES 450\nBeef chapati wrap KES 380\nMandazi (4) KES 100\nFresh juice KES 200', 'happy', 3000];
+            if (/hour|open|close|time.*open/.test(t)) return ['We’re open Mon to Sat 7am to 9pm, and Sunday 9am to 6pm.', 'happy', 3000];
+            if (/where|location|address|direction/.test(t)) return ['Find us on Moi Avenue, Nairobi CBD (sample address), next to the bus stage.', 'happy', 3000];
+            if (/book|table|reserv/.test(t)) {
+                const m = t.match(/\d{1,2}(:\d\d)?\s?(am|pm)/);
+                return m ? ['Done! A table is reserved for ' + m[0] + '. See you then.', 'welcome', 3500] : ['Sure. What time would you like the table, and for how many people?', 'thinking', 2500];
+            }
+            const found = []; let total = 0;
+            for (const k in menu) {const m = t.match(new RegExp('(\\d+)\\s*(?:x\\s*)?' + k)); if (m || t.includes(k)) {const n = m ? +m[1] : 1; found.push(n + ' ' + k + (n > 1 ? 's' : '')); total += n * menu[k]} }
+            if (found.length) return ['Order received: ' + found.join(', ') + '.\nTotal: KES ' + total + '.\nI’ve sent it to the owner.', 'love', 4000];
+            if (/order|want|buy/.test(t)) return ['What would you like? For example: “order 2 cappuccino and a sandwich”.', 'happy', 3000];
+            if (/bye|goodbye/.test(t)) return ['Bye! Come back soon.', 'welcome', 3000];
+            return ['Sorry, I didn’t get that. Try: menu, hours, location, order, or book a table.', 'confused', 3500];
+        }
+        chat.addEventListener('submit', e => {
+            e.preventDefault(); const q = inp.value.trim(); if (!q) return;
+            add(q, 'me'); inp.value = ''; activity(); mood('thinking');
+            setTimeout(() => {const [r, m, h] = answer(q); add(r, 'bot'); mood(m, h)}, 350);
+        });
+        $('#chips').addEventListener('click', e => {const q = e.target.dataset.q; if (q) {inp.value = q; chat.requestSubmit()} });
+
+        $('#cf').addEventListener('submit', e => {
+            e.preventDefault();
+            const msg = 'Hi, I am ' + $('#cn').value + ' from ' + $('#cb').value + '. ' + $('#cm').value;
+            window.open('https://wa.me/254142914469?text=' + encodeURIComponent(msg), '_blank');
+        });
+        $('#yr').textContent = new Date().getFullYear();
+        const GREET = 'Hi! I’m Maxi, the assistant for Brew & Bite Café. Ask me anything or tap a button below.';
+        if (hist.length) hist.forEach(([t, w]) => add(t, w, false)); else add(GREET, 'bot');
+        $('#clr').onclick = () => {hist = []; try {localStorage.removeItem(KEY)} catch (e) { } log.textContent = ''; add(GREET, 'bot')};
+        mood('welcome', 2500); idle();
+    </script>
+</body>
+
+</html>
