@@ -1235,16 +1235,27 @@
             return ['Sorry, I didn’t get that. Try: menu, hours, location, order, or book a table.', 'confused', 3500];
         }
         // ---- live connection to the real Maxi bot ----
-        const RENDER_URL = 'https://YOUR-APP.onrender.com';   // <-- put your Render address here
+        const RENDER_URL = 'https://business-bot-qnii.onrender.com';
         const LOCAL = ['localhost', '127.0.0.1', ''].includes(location.hostname);
         const API = (LOCAL ? 'http://localhost:5000' : RENDER_URL).replace(/\/$/, '');
         const connection = $('#connection');
-        connection.textContent = LOCAL ? 'Local API' : (RENDER_URL.includes('YOUR-APP') ? 'Demo fallback' : 'Live API');
-        if (LOCAL || !RENDER_URL.includes('YOUR-APP')) connection.classList.add('live');
+        connection.textContent = LOCAL ? 'Checking local API' : 'Checking API';
         const BUSINESS_ID = SITE.businessId || 'brew-and-bite';
         const UID_KEY = 'maxi-live-uid-' + BUSINESS_ID;
         let uid = null; try {uid = localStorage.getItem(UID_KEY)} catch (e) { }
         const call = (path, opt) => fetch(API + path, Object.assign({signal: AbortSignal.timeout(60000)}, opt));
+        async function checkApi() {
+            try {
+                const response = await call('/healthz', {signal: AbortSignal.timeout(8000)});
+                if (!response.ok) throw new Error('health check failed');
+                connection.textContent = 'Online';
+                connection.classList.add('live');
+            } catch (e) {
+                connection.textContent = 'Demo fallback';
+                connection.classList.remove('live');
+            }
+        }
+        checkApi();
         async function newSession() {
             uid = (await (await call('/session', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({business_id: BUSINESS_ID})})).json()).user_id;
             try {localStorage.setItem(UID_KEY, uid)} catch (e) { }
