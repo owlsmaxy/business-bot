@@ -1,156 +1,167 @@
 """
-core.py - the brain of the business bot
-It knows nothing about Telegram, WhatsApp or websites. Any channel just calls:
+core.py - the order / booking / callback engine of the business bot.
+
+It knows nothing about Telegram, WhatsApp or websites. A channel calls:
     reply = handle_message(channel, user_id, text)
 
-and sends reply.text back to the customer. Everything is saved in a SQLite
-file (business.db): customers, orders, appointments, callback requests and
-where each customer is in the conversation (so the bot survives restarts).
+Upgrade notes:
+  * Prices, hours, location and phone now come from business_profile.json (the
+    same file the AI and the FAQ use), so there is one place to edit them.
+  * Everything personal (names, phone numbers, booking details, the saved
+    conversation state) is encrypted before it reaches the database.
+  * Customers are stored under an anonymous key, never a raw id.
+  * It works on SQLite (laptop) and Postgres (Render) through db.py.
 
 Test it without Telegram:  python core.py
 """
 
+from __future__ import annotations
+
 import json
 import re
-import sqlite3
-from contextlib import closing
 from dataclasses import dataclass
 from datetime import datetime
 
-DB_FILE = "business.db"
+import db
+import vault
+from faq_store import load_catalog
 
-
-# ---------- EDIT THIS FOR EACH BUSINESS ----------
-BUSINESS = {
+# Only used if business_profile.json has no menu at all.
+LEGACY_BUSINESS = {
     "name": "Demo Business",
+    "currency": "KES",
     "hours": "Mon-Sat: 8:00AM-7:00PM\nSunday: Closed",
     "location": "Moi Avenue, Nairobi (opposite the main bus stop)",
     "phone": "0700 000 000",
-    "menu": {  # item prices in KES
-        "Service A": 500,
-        "Service B": 1000,
-        "Service C": 1500,
-    },
+    "menu": {"Service A": 500, "Service B": 1000, "Service C": 1500},
     "how_we_work": (
         "1. Choose what you want from our menu.\n"
         "2. Place an order or book an appointment right here in the chat.\n"
         "3. We confirm with you by phone or message.\n"
-        "4. Pay on delivery or at the shop (M-Pesa accepted).\n\n"
-        "Questions? Choose 'Request a callback' and we'll call you."
+        "4. Pay on delivery or at the shop (M-Pesa accepted)."
     ),
 }
-# --------------------------------------------------
+
+
+def business() -> dict:
+    """Business facts for the numbered menu, read from business_profile.json."""
+    pub = load_catalog().public or {}
+    menu: dict[str, int] = {}
+    for item in pub.get("menu") or []:
+        if isinstance(item, dict) and item.get("name") and item.get("price") is not None:
+            try:
+                menu[str(item["name"])] = int(round(float(item["price"])))
+            except (TypeError, ValueError):
+                continue
+    if not menu:
+        return LEGACY_BUSINESS
+
+    loc = pub.get("location") or {}
+    contact = pub.get("contact") or {}
+    steps = [str(s) for s in (pub.get("how_we_work") or []) if str(s).strip()]
+    how = "\n".join(f"{i}. {s}" for i, s in enumerate(steps, 1)) or LEGACY_BUSINESS["how_we_work"]
+    return {
+        "name": str(pub.get("name") or LEGACY_BUSINESS["name"]),
+        "currency": str(pub.get("currency") or "KES"),
+        "hours": str((pub.get("hours") or {}).get("summary") or LEGACY_BUSINESS["hours"]),
+        "location": ", ".join(b for b in (loc.get("address", ""), loc.get("landmark", "")) if b)
+        or LEGACY_BUSINESS["location"],
+        "phone": str(contact.get("phone") or LEGACY_BUSINESS["phone"]),
+        "menu": menu,
+        "how_we_work": how + "\n\nQuestions? Choose 'Request a callback' and we'll call you.",
+    }
 
 
 @dataclass
 class Reply:
-    text: str                # what we send to the customer
-    owner_alert: str = None  # what to tell the owner (new order, booking...)
+    text: str                    # what we send to the customer
+    owner_alert: str = None      # what to tell the owner (new order, booking...)
+    alert_kind: str = None       # "order" | "booking" | "callback"
 
 
 # ---------- DATABASE ----------
-def now():
+def now() -> str:
     return datetime.now().strftime("%Y-%m-%d %H:%M")
 
 
-def execute(sql, params=()):
-    with closing(sqlite3.connect(DB_FILE)) as conn:
-        cur = conn.execute(sql, params)
-        conn.commit()
-        return cur.lastrowid
+def init_db() -> None:
+    db.init()
 
 
-def query(sql, params=()):
-    with closing(sqlite3.connect(DB_FILE)) as conn:
-        conn.row_factory = sqlite3.Row
-        return [dict(row) for row in conn.execute(sql, params).fetchall()]
+def _k(channel: str, user_id: object) -> str:
+    return vault.user_key(channel, user_id)
 
 
-def init_db():
-    with closing(sqlite3.connect(DB_FILE)) as conn:
-        conn.executescript(
-            """
-            CREATE TABLE IF NOT EXISTS sessions (
-                channel TEXT, user_id TEXT, state TEXT, data TEXT,
-                PRIMARY KEY (channel, user_id)
-            );
-            CREATE TABLE IF NOT EXISTS customers (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                channel TEXT, user_id TEXT, name TEXT, phone TEXT,
-                first_seen TEXT, last_seen TEXT,
-                UNIQUE (channel, user_id)
-            );
-            CREATE TABLE IF NOT EXISTS orders (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                channel TEXT, user_id TEXT, item TEXT, qty INTEGER,
-                total INTEGER, name TEXT, phone TEXT, status TEXT, created TEXT
-            );
-            CREATE TABLE IF NOT EXISTS appointments (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                channel TEXT, user_id TEXT, request TEXT, name TEXT,
-                phone TEXT, status TEXT, created TEXT
-            );
-            CREATE TABLE IF NOT EXISTS callbacks (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                channel TEXT, user_id TEXT, name TEXT, phone TEXT,
-                status TEXT, created TEXT
-            );
-            """
-        )
-        conn.commit()
+# Columns that hold personal data, per table. Encrypted on write, decrypted on read.
+_ENCRYPTED = {
+    "customers": ("name", "phone"),
+    "orders": ("name", "phone"),
+    "appointments": ("request", "name", "phone"),
+    "callbacks": ("name", "phone"),
+}
 
 
-def recent(table, limit=50):
+def recent(table: str, limit: int = 50) -> list[dict]:
     """Used by the admin page. Only allows our own table names."""
-    if table not in ("orders", "appointments", "callbacks", "customers"):
+    if table not in _ENCRYPTED:
         return []
-    return query(f"SELECT * FROM {table} ORDER BY id DESC LIMIT ?", (limit,))
+    rows = db.query(f"SELECT * FROM {table} ORDER BY id DESC LIMIT ?", (int(limit),))
+    for row in rows:
+        for column in _ENCRYPTED[table]:
+            row[column] = vault.dec(row.get(column))
+    return rows
 
 
 # ---------- SESSION (where each customer is in the chat) ----------
 def get_session(channel, user_id):
-    rows = query(
-        "SELECT state, data FROM sessions WHERE channel=? AND user_id=?",
-        (channel, user_id),
+    rows = db.query(
+        "SELECT state, data FROM sessions WHERE channel=? AND user_key=?",
+        (channel, _k(channel, user_id)),
     )
     if rows:
-        return rows[0]["state"], json.loads(rows[0]["data"])
+        try:
+            return rows[0]["state"], json.loads(vault.dec(rows[0]["data"]) or "{}")
+        except ValueError:
+            pass
     return "menu", {}
 
 
 def set_session(channel, user_id, state, data):
-    execute(
-        "INSERT OR REPLACE INTO sessions (channel, user_id, state, data) VALUES (?,?,?,?)",
-        (channel, user_id, state, json.dumps(data)),
+    db.execute(
+        "INSERT INTO sessions (channel, user_key, state, data) VALUES (?,?,?,?) "
+        "ON CONFLICT (channel, user_key) DO UPDATE SET state=excluded.state, data=excluded.data",
+        (channel, _k(channel, user_id), state, vault.enc(json.dumps(data))),
     )
 
 
 # ---------- CUSTOMERS (the bot remembers them) ----------
 def get_customer(channel, user_id):
-    rows = query(
-        "SELECT * FROM customers WHERE channel=? AND user_id=?", (channel, user_id)
+    rows = db.query(
+        "SELECT * FROM customers WHERE channel=? AND user_key=?",
+        (channel, _k(channel, user_id)),
     )
-    return rows[0] if rows else None
+    if not rows:
+        return None
+    row = rows[0]
+    row["name"] = vault.dec(row.get("name"))
+    row["phone"] = vault.dec(row.get("phone"))
+    return row
 
 
 def remember_customer(channel, user_id):
-    if get_customer(channel, user_id):
-        execute(
-            "UPDATE customers SET last_seen=? WHERE channel=? AND user_id=?",
-            (now(), channel, user_id),
-        )
-    else:
-        execute(
-            "INSERT INTO customers (channel, user_id, name, phone, first_seen, last_seen) "
-            "VALUES (?,?,?,?,?,?)",
-            (channel, user_id, "", "", now(), now()),
-        )
+    stamp = now()
+    db.execute(
+        "INSERT INTO customers (channel, user_key, name, phone, first_seen, last_seen) "
+        "VALUES (?,?,?,?,?,?) "
+        "ON CONFLICT (channel, user_key) DO UPDATE SET last_seen=excluded.last_seen",
+        (channel, _k(channel, user_id), "", "", stamp, stamp),
+    )
 
 
 def save_details(channel, user_id, name, phone):
-    execute(
-        "UPDATE customers SET name=?, phone=? WHERE channel=? AND user_id=?",
-        (name, phone, channel, user_id),
+    db.execute(
+        "UPDATE customers SET name=?, phone=? WHERE channel=? AND user_key=?",
+        (vault.enc(name), vault.enc(phone), channel, _k(channel, user_id)),
     )
 
 
@@ -175,7 +186,7 @@ def menu_text(channel, user_id):
     if customer and customer["name"]:
         greeting = f"Welcome back, {customer['name']}!"
     else:
-        greeting = f"Welcome to {BUSINESS['name']}!"
+        greeting = f"Welcome to {business()['name']}!"
     return (
         greeting + "\nReply with a number:\n"
         "1) Prices\n2) Opening hours\n3) Location\n4) How we work\n"
@@ -185,7 +196,8 @@ def menu_text(channel, user_id):
 
 
 def prices_text():
-    lines = [f"- {item}: KES {price}" for item, price in BUSINESS["menu"].items()]
+    b = business()
+    lines = [f"- {item}: {b['currency']} {price}" for item, price in b["menu"].items()]
     return "Our prices:\n" + "\n".join(lines)
 
 
@@ -198,28 +210,29 @@ def parse_details(text):
     name = (text[: match.start()] + " " + text[match.end():]).strip(" ,.-")
     if not name:
         return None
-    return name, phone
+    return name[:80], phone
 
 
 def history_text(channel, user_id):
-    args = (channel, user_id)
-    orders = query(
-        "SELECT * FROM orders WHERE channel=? AND user_id=? ORDER BY id DESC LIMIT 5", args
+    args = (channel, _k(channel, user_id))
+    orders = db.query(
+        "SELECT * FROM orders WHERE channel=? AND user_key=? ORDER BY id DESC LIMIT 5", args
     )
-    bookings = query(
-        "SELECT * FROM appointments WHERE channel=? AND user_id=? ORDER BY id DESC LIMIT 5", args
+    bookings = db.query(
+        "SELECT * FROM appointments WHERE channel=? AND user_key=? ORDER BY id DESC LIMIT 5", args
     )
     if not orders and not bookings:
         return "You have no orders or bookings yet."
+    cur = business()["currency"]
     lines = []
     if orders:
         lines.append("Your recent orders:")
         for o in orders:
-            lines.append(f"#{o['id']} {o['qty']} x {o['item']} (KES {o['total']}) - {o['status']}")
+            lines.append(f"#{o['id']} {o['qty']} x {o['item']} ({cur} {o['total']}) - {o['status']}")
     if bookings:
         lines.append("\nYour recent bookings:")
         for b in bookings:
-            lines.append(f"#{b['id']} {b['request']} - {b['status']}")
+            lines.append(f"#{b['id']} {vault.dec(b['request'])} - {b['status']}")
     return "\n".join(lines)
 
 
@@ -242,38 +255,47 @@ def finish(channel, user_id, data, name, phone):
     """Save the order/booking/callback and tell the owner."""
     save_details(channel, user_id, name, phone)
     kind = data["kind"]
+    key = _k(channel, user_id)
     who = f"{name}, {phone} ({channel})"
+    b = business()
+    enc_name, enc_phone = vault.enc(name), vault.enc(phone)
 
     if kind == "order":
         item, qty = data["item"], data["qty"]
-        total = BUSINESS["menu"][item] * qty
-        rid = execute(
-            "INSERT INTO orders (channel, user_id, item, qty, total, name, phone, status, created) "
+        total = b["menu"][item] * qty
+        rid = db.execute(
+            "INSERT INTO orders (channel, user_key, item, qty, total, name, phone, status, created) "
             "VALUES (?,?,?,?,?,?,?,?,?)",
-            (channel, user_id, item, qty, total, name, phone, "new", now()),
+            (channel, key, item, qty, total, enc_name, enc_phone, "new", now()),
+            returning_id=True,
         )
         text = (f"Thank you, {name}! Order #{rid} received: {qty} x {item} "
-                f"= KES {total}. We will contact you on {phone}.")
-        alert = f"NEW ORDER #{rid}\n{qty} x {item} = KES {total}\nCustomer: {who}"
+                f"= {b['currency']} {total}. We will contact you on {phone}.")
+        alert = f"NEW ORDER #{rid}\n{qty} x {item} = {b['currency']} {total}\nCustomer: {who}"
+        alert_kind = "order"
     elif kind == "booking":
-        rid = execute(
-            "INSERT INTO appointments (channel, user_id, request, name, phone, status, created) "
+        rid = db.execute(
+            "INSERT INTO appointments (channel, user_key, request, name, phone, status, created) "
             "VALUES (?,?,?,?,?,?,?)",
-            (channel, user_id, data["request"], name, phone, "new", now()),
+            (channel, key, vault.enc(data["request"]), enc_name, enc_phone, "new", now()),
+            returning_id=True,
         )
         text = f"Thank you, {name}! Booking #{rid} received. We will confirm shortly on {phone}."
         alert = f"NEW BOOKING #{rid}\n{data['request']}\nCustomer: {who}"
+        alert_kind = "booking"
     else:
-        rid = execute(
-            "INSERT INTO callbacks (channel, user_id, name, phone, status, created) "
+        rid = db.execute(
+            "INSERT INTO callbacks (channel, user_key, name, phone, status, created) "
             "VALUES (?,?,?,?,?,?)",
-            (channel, user_id, name, phone, "new", now()),
+            (channel, key, enc_name, enc_phone, "new", now()),
+            returning_id=True,
         )
         text = f"Thanks, {name}! We will call you back on {phone} as soon as we can."
         alert = f"CALLBACK REQUEST #{rid}\nCustomer: {who}"
+        alert_kind = "callback"
 
     set_session(channel, user_id, "menu", {})
-    return Reply(text + MORE, alert)
+    return Reply(text + MORE, alert, alert_kind)
 
 
 # ---------- THE MAIN FUNCTION ----------
@@ -289,25 +311,26 @@ def handle_message(channel, user_id, text):
         return Reply(menu_text(channel, user_id))
 
     state, data = get_session(channel, user_id)
-    items = list(BUSINESS["menu"].keys())
+    b = business()
+    items = list(b["menu"].keys())
 
     if state == "menu":
         choice = ALIASES.get(lower, lower)
         if choice == "1":
             return Reply(prices_text() + MORE)
         if choice == "2":
-            return Reply("Opening hours:\n" + BUSINESS["hours"] + MORE)
+            return Reply("Opening hours:\n" + b["hours"] + MORE)
         if choice == "3":
-            return Reply(f"Find us at:\n{BUSINESS['location']}\nPhone: {BUSINESS['phone']}" + MORE)
+            return Reply(f"Find us at:\n{b['location']}\nPhone: {b['phone']}" + MORE)
         if choice == "4":
-            return Reply("How we work:\n" + BUSINESS["how_we_work"] + MORE)
+            return Reply("How we work:\n" + b["how_we_work"] + MORE)
         if choice == "5":
-            lines = [f"{i}) {name} - KES {BUSINESS['menu'][name]}" for i, name in enumerate(items, 1)]
+            lines = [f"{i}) {name} - {b['currency']} {b['menu'][name]}" for i, name in enumerate(items, 1)]
             set_session(channel, user_id, "pick_item", {"kind": "order"})
             return Reply("What would you like to order? Reply with the number:\n" + "\n".join(lines))
         if choice == "6":
             set_session(channel, user_id, "book_when", {"kind": "booking"})
-            return Reply("Which service, and what day and time?\nExample: Service A, Friday 3PM")
+            return Reply(f"Which service, and what day and time?\nExample: {items[0]}, Friday 3PM")
         if choice == "7":
             return ask_details(channel, user_id, {"kind": "callback"})
         if choice == "8":
@@ -330,7 +353,7 @@ def handle_message(channel, user_id, text):
     if state == "book_when":
         if len(text) < 3:
             return Reply("Please tell me the service and the day/time.")
-        data["request"] = text
+        data["request"] = text[:300]
         return ask_details(channel, user_id, data)
 
     if state == "confirm_saved":

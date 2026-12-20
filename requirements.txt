@@ -4,7 +4,9 @@
 
 rapidfuzz>=3.14        # fuzzy text matching for the local FAQ engine (Layer 1)
 python-dotenv>=1.0     # reads .env (switch + API key live there, never in code)
-requests>=2.31         # HTTP call to the free AI provider (Layer 2)
+requests>=2.31         # HTTP calls: free AI provider (Layer 2) and owner alerts
 flask>=3.0             # website chat endpoint + owner dashboard
-cryptography>=42.0     # encrypts the local SQLite store (storage.py)
+cryptography>=42.0     # encrypts names, phones, chats and alerts (vault.py)
+psycopg2-binary>=2.9   # talks to Postgres (Supabase) when DATABASE_URL is set
+gunicorn>=22.0         # production web server for Render (not used on Windows)
 vosk>=0.3.45           # offline speech recognition for voice notes (free, no account)

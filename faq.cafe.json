@@ -1,0 +1,648 @@
+{
+  "_readme": [
+    "Every entry below is a question the bot can answer with NO internet and NO cost.",
+    "id      : unique name, used in logs. Keep it short and stable.",
+    "intent  : which group the entry belongs to (used for hand-offs, e.g. 'order').",
+    "lang    : 'en' or 'sw'. The bot matches both, whatever language the customer used.",
+    "keywords: single words. If the customer's message contains one, this entry scores points.",
+    "patterns: whole sentences/phrases a customer might type. Close typos still match (fuzzy).",
+    "answer  : exactly what the customer sees. Use \\n for a new line.",
+    "Add, edit or delete entries freely - the bot reloads this file on every message.",
+    "The BEST entries have 4+ keywords and 3+ patterns, including Sheng/Swahili spellings."
+  ],
+  "entries": [
+    {
+      "id": "greet_en",
+      "intent": "greeting",
+      "lang": "en",
+      "keywords": [
+        "hi",
+        "hello",
+        "hey",
+        "habari",
+        "mambo",
+        "sasa",
+        "niaje",
+        "sup"
+      ],
+      "patterns": [
+        "hi",
+        "hello",
+        "hey there",
+        "good morning",
+        "good afternoon",
+        "good evening",
+        "habari yako",
+        "mambo vipi",
+        "sasa"
+      ],
+      "answer": "Hello! Welcome to Brew & Bite Café. Ask me about our menu, opening hours or location, or I can take an order or book you a table."
+    },
+    {
+      "id": "thanks_en",
+      "intent": "thanks",
+      "lang": "en",
+      "keywords": [
+        "thanks",
+        "thank",
+        "appreciate"
+      ],
+      "patterns": [
+        "thank you",
+        "thanks a lot",
+        "thank you so much",
+        "i appreciate it",
+        "much appreciated"
+      ],
+      "answer": "You are welcome! Anything else I can help with?"
+    },
+    {
+      "id": "prices_en",
+      "intent": "prices",
+      "lang": "en",
+      "keywords": [
+        "price",
+        "prices",
+        "cost",
+        "charge",
+        "fee",
+        "fees",
+        "rate",
+        "ksh",
+        "shilling",
+        "shillings",
+        "how much"
+      ],
+      "patterns": [
+        "how much is service a",
+        "what are your prices",
+        "price list",
+        "how much do you charge",
+        "what is the cost",
+        "how much for service b",
+        "give me your prices"
+      ],
+      "answer": "Here is our menu:\n- Cappuccino: KES 250\n- Chicken sandwich: KES 450\n- Beef chapati wrap: KES 380\n- Mandazi (4): KES 100\n- Fresh juice: KES 200"
+    },
+    {
+      "id": "menu_en",
+      "intent": "menu",
+      "lang": "en",
+      "keywords": [
+        "menu",
+        "offer",
+        "offers",
+        "available",
+        "sell",
+        "products",
+        "services",
+        "catalog",
+        "list"
+      ],
+      "patterns": [
+        "what do you sell",
+        "what do you offer",
+        "show me the menu",
+        "what services do you have",
+        "what products do you have",
+        "your catalogue"
+      ],
+      "answer": "We serve fresh coffee and food:\n- Cappuccino (KES 250), freshly brewed with milk foam\n- Chicken sandwich (KES 450), grilled chicken on toasted bread\n- Beef chapati wrap (KES 380)\n- Mandazi, 4 for KES 100\n- Fresh juice (KES 200), fruit of the day"
+    },
+    {
+      "id": "hours_en",
+      "intent": "hours",
+      "lang": "en",
+      "keywords": [
+        "hours",
+        "open",
+        "opening",
+        "close",
+        "closing",
+        "time",
+        "times",
+        "when"
+      ],
+      "patterns": [
+        "what are your opening hours",
+        "when do you open",
+        "when do you close",
+        "are you open today",
+        "what time do you open",
+        "are you open now"
+      ],
+      "answer": "We are open Monday to Saturday, 7:00 AM to 9:00 PM, and Sunday 9:00 AM to 6:00 PM."
+    },
+    {
+      "id": "hours_sunday",
+      "intent": "hours",
+      "lang": "en",
+      "keywords": [
+        "sunday",
+        "jumapili",
+        "holiday",
+        "public holiday",
+        "sikukuu"
+      ],
+      "patterns": [
+        "are you open on sunday",
+        "do you open on sunday",
+        "are you open on public holidays",
+        "mnafungua jumapili"
+      ],
+      "answer": "Yes, we are open on Sundays from 9:00 AM to 6:00 PM."
+    },
+    {
+      "id": "location_en",
+      "intent": "location",
+      "lang": "en",
+      "keywords": [
+        "location",
+        "where",
+        "located",
+        "address",
+        "directions",
+        "find",
+        "place",
+        "shop",
+        "premises"
+      ],
+      "patterns": [
+        "where are you located",
+        "where is your shop",
+        "what is your address",
+        "how do i find you",
+        "where are you",
+        "send me your location"
+      ],
+      "answer": "We are on Moi Avenue, Nairobi CBD, next to the bus stage. Look for the green Brew & Bite sign on the ground floor."
+    },
+    {
+      "id": "directions_en",
+      "intent": "location",
+      "lang": "en",
+      "keywords": [
+        "direction",
+        "directions",
+        "landmark",
+        "near",
+        "next to",
+        "opposite",
+        "map"
+      ],
+      "patterns": [
+        "what landmark is near you",
+        "what are you next to",
+        "how do i get there from town",
+        "give me directions"
+      ],
+      "answer": "Get off at the bus stage on Moi Avenue and look for the green Brew & Bite sign. We are on the ground floor."
+    },
+    {
+      "id": "order_en",
+      "intent": "order",
+      "lang": "en",
+      "keywords": [
+        "order",
+        "buy",
+        "purchase",
+        "want",
+        "need",
+        "take",
+        "ordering"
+      ],
+      "patterns": [
+        "i want to order",
+        "i would like to place an order",
+        "can i order",
+        "i want to buy",
+        "how do i order",
+        "i need service b"
+      ],
+      "answer": "I can take your order right here. Tell me what you would like, for example: 2 cappuccino and a chicken sandwich. Is it for pickup or delivery?"
+    },
+    {
+      "id": "appointment_en",
+      "intent": "appointment",
+      "lang": "en",
+      "keywords": [
+        "book",
+        "booking",
+        "appointment",
+        "reserve",
+        "schedule",
+        "slot",
+        "miadi"
+      ],
+      "patterns": [
+        "i want to book an appointment",
+        "can i book",
+        "i want to reserve",
+        "book me a slot",
+        "make an appointment"
+      ],
+      "answer": "Sure, I can book you a table. Tell me the day, the time and how many people, for example: Saturday 7 PM for 4. We need at least 30 minutes notice."
+    },
+    {
+      "id": "payment_en",
+      "intent": "payment",
+      "lang": "en",
+      "keywords": [
+        "pay",
+        "payment",
+        "paying",
+        "mpesa",
+        "m-pesa",
+        "cash",
+        "card",
+        "lipa",
+        "malipo"
+      ],
+      "patterns": [
+        "how do i pay",
+        "what payment methods do you accept",
+        "can i pay with mpesa",
+        "do you accept card",
+        "can i pay on delivery"
+      ],
+      "answer": "You can pay with cash or M-Pesa (0142914469), at the café or on delivery. We never ask you to send money before you receive your order."
+    },
+    {
+      "id": "mpesa_en",
+      "intent": "payment",
+      "lang": "en",
+      "keywords": [
+        "mpesa",
+        "m-pesa",
+        "till",
+        "paybill",
+        "number ya kulipia"
+      ],
+      "patterns": [
+        "what is your mpesa number",
+        "what is your till number",
+        "send me your paybill",
+        "mpesa number yenu"
+      ],
+      "answer": "Our M-Pesa number is 0142914469. You can also pay in cash at the café or on delivery. We never ask for payment before you receive your order."
+    },
+    {
+      "id": "deposit_en",
+      "intent": "payment",
+      "lang": "en",
+      "keywords": [
+        "deposit",
+        "advance",
+        "upfront",
+        "prepay",
+        "akonto",
+        "before"
+      ],
+      "patterns": [
+        "do i need to pay a deposit",
+        "do you need payment upfront",
+        "must i pay before",
+        "do you want advance payment"
+      ],
+      "answer": "No deposit is needed. You pay when you receive your order or at the café."
+    },
+    {
+      "id": "delivery_en",
+      "intent": "delivery",
+      "lang": "en",
+      "keywords": [
+        "delivery",
+        "deliver",
+        "shipping",
+        "send",
+        "courier",
+        "drop",
+        "usafirishaji",
+        "kuletewa"
+      ],
+      "patterns": [
+        "do you deliver",
+        "can you deliver to me",
+        "do you do delivery",
+        "how much is delivery",
+        "can you send it to me"
+      ],
+      "answer": "Yes, we deliver. Delivery starts at KES 150 depending on distance and usually takes 30 to 45 minutes. Pickup at the café is free."
+    },
+    {
+      "id": "delivery_areas_en",
+      "intent": "delivery",
+      "lang": "en",
+      "keywords": [
+        "areas",
+        "area",
+        "deliver to",
+        "cbd",
+        "westlands",
+        "kilimani",
+        "karen",
+        "location"
+      ],
+      "patterns": [
+        "which areas do you deliver to",
+        "do you deliver to westlands",
+        "do you deliver outside nairobi",
+        "delivery areas"
+      ],
+      "answer": "We currently deliver to Nairobi CBD and Upper Hill. If you are outside those areas, tell me where you are and I will ask the owner."
+    },
+    {
+      "id": "refund_en",
+      "intent": "refund",
+      "lang": "en",
+      "keywords": [
+        "refund",
+        "money back",
+        "return money",
+        "compensation",
+        "reimburse",
+        "kurudishiwa"
+      ],
+      "patterns": [
+        "can i get a refund",
+        "i want my money back",
+        "how do refunds work",
+        "will you refund me"
+      ],
+      "answer": "If your order is not right, tell us within an hour and we will remake it or refund you. Give us your order number so we can find it quickly."
+    },
+    {
+      "id": "returns_en",
+      "intent": "refund",
+      "lang": "en",
+      "keywords": [
+        "return",
+        "returning",
+        "exchange",
+        "swap",
+        "wrong item"
+      ],
+      "patterns": [
+        "can i return an item",
+        "can i exchange this",
+        "i want to return what i bought",
+        "what is your return policy"
+      ],
+      "answer": "Food and drink cannot be returned, but if we got your order wrong we will fix it at no cost."
+    },
+    {
+      "id": "warranty_en",
+      "intent": "warranty",
+      "lang": "en",
+      "keywords": [
+        "warranty",
+        "guarantee",
+        "guaranteed",
+        "dhamana",
+        "warranties"
+      ],
+      "patterns": [
+        "do you offer a warranty",
+        "is there a guarantee",
+        "what if it breaks",
+        "how long is the guarantee"
+      ],
+      "answer": "Yes. If your order is not right, tell us within an hour and we will remake it or refund you."
+    },
+    {
+      "id": "legit_en",
+      "intent": "trust",
+      "lang": "en",
+      "keywords": [
+        "legit",
+        "scam",
+        "genuine",
+        "real",
+        "trust",
+        "registered",
+        "fraud",
+        "fake"
+      ],
+      "patterns": [
+        "is this business legit",
+        "are you a scam",
+        "is this genuine",
+        "can i trust you",
+        "are you real",
+        "is this a fraud"
+      ],
+      "answer": "Fair question. Brew & Bite Café Ltd has been registered since 2021 and we have a real café on Moi Avenue you can visit. We never ask for payment before you receive your order. I can also connect you with the owner to confirm."
+    },
+    {
+      "id": "contact_en",
+      "intent": "contact",
+      "lang": "en",
+      "keywords": [
+        "contact",
+        "phone",
+        "number",
+        "call",
+        "reach",
+        "email",
+        "simu",
+        "namba"
+      ],
+      "patterns": [
+        "how do i contact you",
+        "what is your phone number",
+        "can i call you",
+        "give me your number",
+        "how can i reach you"
+      ],
+      "answer": "You can call or WhatsApp us on 0142914469. We reply during opening hours."
+    },
+    {
+      "id": "whatsapp_en",
+      "intent": "contact",
+      "lang": "en",
+      "keywords": [
+        "whatsapp",
+        "wa",
+        "chat",
+        "text"
+      ],
+      "patterns": [
+        "do you have whatsapp",
+        "can i whatsapp you",
+        "is this whatsapp",
+        "give me your whatsapp number"
+      ],
+      "answer": "Yes, you can WhatsApp us on 0142914469. Send your question or order there and we will reply during opening hours."
+    },
+    {
+      "id": "complaint_en",
+      "intent": "complaint",
+      "lang": "en",
+      "keywords": [
+        "complaint",
+        "complain",
+        "bad",
+        "poor",
+        "slow",
+        "rude",
+        "disappointed",
+        "angry",
+        "useless",
+        "terrible",
+        "lalamiko"
+      ],
+      "patterns": [
+        "i want to complain",
+        "your service was bad",
+        "i am not happy",
+        "this is unacceptable",
+        "you are too slow",
+        "i was treated badly"
+      ],
+      "answer": "I am sorry about that, and thank you for telling us. Please describe what happened, and if you have an order number include it. I will pass this straight to the owner, who will follow up with you on 0142914469."
+    },
+    {
+      "id": "human_en",
+      "intent": "human",
+      "lang": "en",
+      "keywords": [
+        "human",
+        "owner",
+        "person",
+        "someone",
+        "manager",
+        "real person",
+        "talk to",
+        "mmiliki",
+        "mtu"
+      ],
+      "patterns": [
+        "i want to talk to a human",
+        "let me speak to the owner",
+        "connect me to someone",
+        "i need a real person",
+        "call me"
+      ],
+      "answer": "Of course. I can pass your message to the owner and they will get back to you. Please send your name and phone number, and a short note on what you need. You can also call 0142914469 directly."
+    },
+    {
+      "id": "cancel_booking_en",
+      "intent": "cancel_booking",
+      "lang": "en",
+      "keywords": [
+        "cancel",
+        "cancellation",
+        "postpone",
+        "reschedule",
+        "ghairi",
+        "kughairi"
+      ],
+      "patterns": [
+        "i want to cancel my booking",
+        "can i reschedule",
+        "cancel my appointment",
+        "i need to postpone",
+        "how do i cancel"
+      ],
+      "answer": "No problem. Tell me the name you booked with, and I will pass the cancellation to the owner. Cancellation is free up to 30 minutes before your booking."
+    },
+    {
+      "id": "about_en",
+      "intent": "about",
+      "lang": "en",
+      "keywords": [
+        "about",
+        "who",
+        "company",
+        "business",
+        "story",
+        "since",
+        "kuhusu"
+      ],
+      "patterns": [
+        "tell me about your business",
+        "who are you",
+        "how long have you been around",
+        "what is this business"
+      ],
+      "answer": "Brew & Bite Café is a cosy café on Moi Avenue, Nairobi. We serve fresh coffee, sandwiches, wraps, mandazi and juice, and take table bookings."
+    },
+    {
+      "id": "receipt_en",
+      "intent": "receipt",
+      "lang": "en",
+      "keywords": [
+        "receipt",
+        "invoice",
+        "risiti",
+        "proof",
+        "statement"
+      ],
+      "patterns": [
+        "can i get a receipt",
+        "do you give receipts",
+        "i need an invoice",
+        "send me my receipt"
+      ],
+      "answer": "Yes, you get a receipt for every order. Give us the order number and we will send it on WhatsApp or hand it to you at the café."
+    },
+    {
+      "id": "discount_en",
+      "intent": "discount",
+      "lang": "en",
+      "keywords": [
+        "discount",
+        "cheaper",
+        "reduce",
+        "negotiate",
+        "offer",
+        "punguza",
+        "bei ya mwisho"
+      ],
+      "patterns": [
+        "can you give me a discount",
+        "is the price negotiable",
+        "can you reduce the price",
+        "any offer for me",
+        "last price"
+      ],
+      "answer": "Our prices are fixed, but for larger orders like office catering the owner can sometimes do better. Tell me what you need and I will ask. I will not promise a discount myself."
+    },
+    {
+      "id": "parking_en",
+      "intent": "location",
+      "lang": "en",
+      "keywords": [
+        "parking",
+        "park",
+        "car",
+        "maegesho"
+      ],
+      "patterns": [
+        "is there parking",
+        "where can i park",
+        "do you have parking space"
+      ],
+      "answer": "There is paid street parking along Moi Avenue and a public car park a couple of minutes away. Parking is easiest in the morning."
+    },
+    {
+      "id": "open_now_en",
+      "intent": "hours",
+      "lang": "en",
+      "keywords": [
+        "now",
+        "currently",
+        "right now",
+        "still open",
+        "closed"
+      ],
+      "patterns": [
+        "are you open right now",
+        "are you still open",
+        "is the shop open now",
+        "are you closed now"
+      ],
+      "answer": "We are open Monday to Saturday 7:00 AM to 9:00 PM, and Sunday 9:00 AM to 6:00 PM. If you message outside those hours, we will reply when we open."
+    }
+  ]
+}

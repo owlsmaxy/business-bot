@@ -757,6 +757,13 @@
                 scroll-behavior: auto !important
             }
         }
+        .mic { border: 1px solid rgba(255, 255, 255, .25); background: transparent; color: inherit; border-radius: 12px; padding: 0 12px; cursor: pointer; font-size: 18px }
+        .mic.on { background: #e5484d; color: #fff; animation: micpulse 1s infinite }
+        @keyframes micpulse { 50% { opacity: .6 } }
+        .b.typing i { display: inline-block; width: 6px; height: 6px; margin: 0 2px; border-radius: 50%; background: currentColor; opacity: .7; animation: dotjump 1s infinite }
+        .b.typing i:nth-child(2) { animation-delay: .15s }
+        .b.typing i:nth-child(3) { animation-delay: .3s }
+        @keyframes dotjump { 50% { transform: translateY(-4px) } }
     </style>
 </head>
 
@@ -793,14 +800,11 @@
                 </div>
                 <div class="say" id="say" role="status">Welcome back!</div>
                 <div id="log" aria-live="polite"></div>
-                <div class="chips" id="chips"><button data-q="menu">Menu</button><button
-                        data-q="opening hours">Hours</button><button data-q="where are you">Location</button><button
-                        data-q="order 2 cappuccino and a sandwich">Order</button><button
-                        data-q="book a table at 7pm">Book a table</button></div>
+                <div class="chips" id="chips"><button data-q="What is on your menu?">Menu</button><button data-q="What are your opening hours?">Hours</button><button data-q="Where are you located?">Location</button><button data-q="I would like to place an order">Order</button><button data-q="I want to book a table">Book a table</button><button data-q="I want to speak to the owner">Talk to owner</button></div>
                 <form id="chat"><input id="msg" autocomplete="off" aria-label="Message Maxi"
                         placeholder="Ask Maxi anything…"><button class="btn main" type="submit">Send</button></form>
                 <p class="note">Demo for a sample business, Brew &amp; Bite Café. Maxi is set up with each client’s own
-                    details. Your chat is saved only in this browser. <button class="lnk" id="clr" type="button">Clear
+                    details. Your messages are stored encrypted so you can pick up where you left off. Tap Clear chat to delete them. <button class="lnk" id="clr" type="button">Clear
                         chat</button></p>
             </div>
         </div>
@@ -995,11 +999,62 @@
             if (/bye|goodbye/.test(t)) return ['Bye! Come back soon.', 'welcome', 3000];
             return ['Sorry, I didn’t get that. Try: menu, hours, location, order, or book a table.', 'confused', 3500];
         }
-        chat.addEventListener('submit', e => {
+        // ---- live connection to the real Maxi bot ----
+        const RENDER_URL = 'https://YOUR-APP.onrender.com';   // <-- put your Render address here
+        const LOCAL = ['localhost', '127.0.0.1', ''].includes(location.hostname);
+        const API = (LOCAL ? 'http://localhost:5000' : RENDER_URL).replace(/\/$/, '');
+        const UID_KEY = 'maxi-live-uid';
+        let uid = null; try {uid = localStorage.getItem(UID_KEY)} catch (e) { }
+        const call = (path, opt) => fetch(API + path, Object.assign({signal: AbortSignal.timeout(60000)}, opt));
+        async function newSession() {
+            uid = (await (await call('/session', {method: 'POST'})).json()).user_id;
+            try {localStorage.setItem(UID_KEY, uid)} catch (e) { }
+        }
+        async function ask(text) {
+            if (!uid) await newSession();
+            const post = () => call('/chat', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({user_id: uid, message: text})});
+            let r = await post();
+            if (r.status === 401) {await newSession(); r = await post()}
+            const d = await r.json(); if (!d.reply) throw new Error('empty'); return d.reply;
+        }
+        function moodFor(q, r) {
+            const u = q.toLowerCase(), t = r.toLowerCase();
+            if (/thank|asante/.test(u)) return ['love', 3500];
+            if (/angry|terrible|bad|slow|complain|refund|scam|rude|wrong|sorry/.test(u)) return ['sorry', 4000];
+            if (/not sure|don.t have that|could not|can.t help|only help/.test(t)) return ['confused', 3500];
+            if (/(order|booking) #|received|we will contact|confirm shortly/.test(t)) return ['love', 4000];
+            if (/^\s*(hi|hello|hey|good (morning|afternoon|evening))\b/.test(u)) return ['welcome', 3000];
+            return ['happy', 3000];
+        }
+        chat.addEventListener('submit', async e => {
             e.preventDefault(); const q = inp.value.trim(); if (!q) return;
             add(q, 'me'); inp.value = ''; activity(); mood('thinking');
-            setTimeout(() => {const [r, m, h] = answer(q); add(r, 'bot'); mood(m, h)}, 350);
+            const dots = document.createElement('div'); dots.className = 'b bot typing'; dots.innerHTML = '<i></i><i></i><i></i>';
+            log.append(dots); log.scrollTop = log.scrollHeight;
+            const wake = setTimeout(() => {say.textContent = 'Waking up, one moment…'}, 6000);
+            let r, m, h;
+            try {r = await ask(q); [m, h] = moodFor(q, r)}
+            catch (err) {[r, m, h] = answer(q); r += '\n\n(The live bot is offline or still waking up, so this is a built-in demo answer.)'}
+            clearTimeout(wake); dots.remove(); add(r, 'bot'); mood(m, h);
         });
+
+        // ---- microphone (browser speech recognition, English) ----
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SR) {
+            const mic = document.createElement('button');
+            mic.type = 'button'; mic.className = 'mic'; mic.title = 'Speak'; mic.setAttribute('aria-label', 'Speak your message'); mic.textContent = '🎤';
+            chat.insertBefore(mic, chat.querySelector('button[type=submit]'));
+            let rec = null;
+            mic.onclick = () => {
+                if (rec) {rec.stop(); return}
+                rec = new SR(); rec.lang = 'en-US'; rec.interimResults = true;
+                mic.classList.add('on'); mood('surprised');
+                rec.onresult = ev => {inp.value = Array.from(ev.results).map(x => x[0].transcript).join('')};
+                rec.onend = () => {rec = null; mic.classList.remove('on'); if (inp.value.trim()) chat.requestSubmit()};
+                rec.onerror = () => {rec = null; mic.classList.remove('on')};
+                rec.start();
+            };
+        }
         $('#chips').addEventListener('click', e => {const q = e.target.dataset.q; if (q) {inp.value = q; chat.requestSubmit()} });
 
         $('#cf').addEventListener('submit', e => {
@@ -1010,7 +1065,7 @@
         $('#yr').textContent = new Date().getFullYear();
         const GREET = 'Hi! I’m Maxi, the assistant for Brew & Bite Café. Ask me anything or tap a button below.';
         if (hist.length) hist.forEach(([t, w]) => add(t, w, false)); else add(GREET, 'bot');
-        $('#clr').onclick = () => {hist = []; try {localStorage.removeItem(KEY)} catch (e) { } log.textContent = ''; add(GREET, 'bot')};
+        $('#clr').onclick = () => {if (uid) call('/forget', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({user_id: uid})}).catch(() => { }); uid = null; try {localStorage.removeItem(UID_KEY)} catch (e) { } hist = []; try {localStorage.removeItem(KEY)} catch (e) { } log.textContent = ''; add(GREET, 'bot')};
         mood('welcome', 2500); idle();
     </script>
 </body>

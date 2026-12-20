@@ -4,11 +4,13 @@
         "Everything inside \"public\" may be shown to a customer and may be sent to the free AI.",
         "Everything inside \"private\" NEVER leaves this computer and is never sent to any AI.",
         "Edit the values below - keys starting with _ are ignored by the bot.",
-        "Prices are numbers, currency is one string. Add or remove menu items freely."
+        "Prices are numbers, currency is one string. Add or remove menu items freely.",
+        "Set \"personality\" to: \"professional\" (default), \"playful\" (English + Swahili mix), or \"friendly\"."
     ],
     "public": {
         "id": "demo-business",
         "name": "Demo Business",
+        "personality": "professional",
         "tagline": "Quality service, fair prices, right here in Nairobi.",
         "about": "Demo Business is a small, family-run business on Moi Avenue in Nairobi. We serve walk-in customers and take orders by chat. We have been operating since 2019.",
         "languages": [

@@ -22,6 +22,7 @@ from dataclasses import dataclass
 
 from rapidfuzz import fuzz
 
+import intents
 from faq_store import Catalog, FaqEntry
 from text_norm import normalise, tokens
 
@@ -119,17 +120,23 @@ class Matcher:
 
     def match(self, text: str) -> MatchResult | None:
         """Best entry for this message, or None when nothing is convincing."""
-        results = self.top_matches(text, limit=1)
-        if not results:
+        results = self.top_matches(text, limit=10)
+        convincing = [
+            r for r in results
+            if r.score >= MIN_SCORE and (r.keyword_hits or r.pattern_ratio >= 88)
+        ]
+        if not convincing:
             return None
-        best = results[0]
-        if best.score < MIN_SCORE:
-            return None
-        # Reject an answer carried only by fuzzy noise, with no keyword at all,
-        # unless the phrase match is extremely close.
-        if not best.keyword_hits and best.pattern_ratio < 88:
-            return None
-        return best
+
+        # Anything a human must handle (complaint, trust, refund, payment...)
+        # outranks brochure/greeting matches when its keywords hit.
+        handoffs = [
+            r for r in convincing
+            if intents.is_handoff(r.intent) and r.keyword_hits
+        ]
+        if handoffs:
+            return min(handoffs, key=lambda r: (intents.rank(r.intent), -r.score))
+        return convincing[0]
 
     def top_matches(self, text: str, limit: int = 5) -> list[MatchResult]:
         """Ranked matches, best first. Used by tests and the owner dashboard."""

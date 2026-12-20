@@ -1,0 +1,30 @@
+# ===== ADD THESE TO .env (and to .env.example, with the values blanked) =====
+# On Render, put the same names in Environment -> Environment Variables.
+
+# --- required ---
+MAXI_DB_KEY=                  # python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+SESSION_SECRET=               # any long random text; signs website chat ids + the admin login cookie
+ADMIN_KEY=                    # your dashboard password (you type it at /admin, it never goes in the URL)
+
+# --- database (leave empty on your laptop = local file maxi_data.db) ---
+# On Render use a free Supabase Postgres: Project -> Connect -> "Session pooler" connection string
+DATABASE_URL=
+
+# --- owner alerts (each one is optional; the dashboard always works) ---
+OWNER_ID=                     # your numeric Telegram id (you probably have this already)
+BOT_TOKEN=                    # your BotFather token (TELEGRAM_BOT_TOKEN also works)
+OWNER_EMAIL=                  # where alert emails go
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=                    # your Gmail address
+SMTP_PASSWORD=                # a Gmail "App Password", NOT your normal password
+TWILIO_ACCOUNT_SID=
+TWILIO_AUTH_TOKEN=            # also used to verify WhatsApp messages really come from Twilio
+TWILIO_WHATSAPP_FROM=whatsapp:+14155238886
+OWNER_WHATSAPP_TO=whatsapp:+254XXXXXXXXX
+
+# --- website / behaviour ---
+CORS_ORIGINS=                 # e.g. https://maxialts.github.io  (only if a separate site calls /chat)
+CHAT_RETENTION_DAYS=90
+AI_SMALL_TALK=false           # true = greetings and thanks may also use the free AI
+VOICE_ENABLED=false           # keep false on Render for now (no ffmpeg / speech model there)

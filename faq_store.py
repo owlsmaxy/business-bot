@@ -73,6 +73,12 @@ class Catalog:
     def currency(self) -> str:
         return str(self.public.get("currency", "KES"))
 
+    @property
+    def personality(self) -> str:
+        """Configured bot tone for this business (defaults to professional)."""
+        raw = str(self.public.get("personality", "professional")).strip().lower()
+        return raw if raw in ("professional", "playful", "friendly") else "professional"
+
     def menu_lines(self) -> list[str]:
         lines: list[str] = []
         for item in self.public.get("menu", []) or []:
@@ -113,7 +119,20 @@ class Catalog:
 
         menu = self.menu_lines()
         if menu:
-            parts.append("Menu and prices:\n" + "\n".join(menu))
+            # Include public item descriptions so AI can answer detailed service questions.
+            desc_lines: list[str] = []
+            for item in self.public.get("menu", []) or []:
+                if not isinstance(item, dict):
+                    continue
+                name = item.get("name")
+                price = item.get("price")
+                desc = item.get("description")
+                if name and price is not None:
+                    line = f"- {name}: {self.currency} {price}"
+                    if desc:
+                        line += f" ({desc})"
+                    desc_lines.append(line)
+            parts.append("Menu and prices:\n" + "\n".join(desc_lines or menu))
 
         payments = p.get("payments") or {}
         if isinstance(payments, dict):
@@ -130,11 +149,42 @@ class Catalog:
                 "Delivery: available"
                 + (f" to {', '.join(map(str, areas))}" if areas else "")
                 + (f". Fee: {delivery['fee']}" if delivery.get("fee") else "")
+                + (f". Time: {delivery['time']}" if delivery.get("time") else "")
+                + (f". Pickup: {delivery['pickup']}" if delivery.get("pickup") else "")
             )
 
         booking = p.get("booking") or {}
         if isinstance(booking, dict) and booking.get("how"):
-            parts.append(f"Booking: {booking['how']}")
+            booking_line = f"Booking: {booking['how']}"
+            if booking.get("lead_time"):
+                booking_line += f" Lead time: {booking['lead_time']}."
+            if booking.get("cancellation"):
+                booking_line += f" Cancellation: {booking['cancellation']}."
+            parts.append(booking_line)
+
+        policies = p.get("policies") or {}
+        if isinstance(policies, dict):
+            for key in ("refunds", "returns", "warranty"):
+                if policies.get(key):
+                    parts.append(f"{key.title()} policy: {policies[key]}")
+
+        trust = p.get("trust") or {}
+        if isinstance(trust, dict):
+            reg = trust.get("registered_name")
+            since = trust.get("registered_since")
+            if reg:
+                parts.append(
+                    f"Registered business: {reg}" + (f" (since {since})" if since else "")
+                )
+            if trust.get("note"):
+                parts.append(f"Trust note: {trust['note']}")
+
+        contact = p.get("contact") or {}
+        if isinstance(contact, dict):
+            if contact.get("whatsapp"):
+                parts.append(f"WhatsApp: {contact['whatsapp']}")
+            if contact.get("email"):
+                parts.append(f"Public email: {contact['email']}")
 
         return "\n".join(parts)
 
@@ -212,7 +262,11 @@ def _build_catalog(faq_path: Path, profile_path: Path) -> Catalog:
                       profile_path.name)
 
     # Guard the boundary: refuse to start with private data mis-filed as public.
-    forbidden = {"owner_phone", "internal_notes", "cost_prices", "owner_name"}
+    forbidden = {
+        "owner_phone", "internal_notes", "cost_prices", "owner_name",
+        "home_address", "bank_details", "mpesa_pin", "staff_info",
+        "api_key", "password", "pin",
+    }
     leaked = forbidden & set(public)
     if leaked:
         log.error(

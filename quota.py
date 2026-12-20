@@ -1,47 +1,26 @@
 """quota.py - hard caps on the free AI, so it can never run up a bill.
 
-The whole point of the free tier is that it is free. That only holds if the bot
-stops *before* the limit rather than being told off by a 429 halfway through a
-customer conversation.
-
-Two counters, both persisted in SQLite so restarting the bot does not reset
-them and quietly double the day's usage:
+Two counters, both stored in the database (db.py), so a restart - which Render's
+free tier does constantly - does not reset them:
 
   per customer per day - one noisy customer cannot eat the whole allowance
   global per day       - the hard stop for the business
 
-`reserve()` is the only function the answer engine needs: it checks and
-increments in a single transaction, so two messages arriving at once cannot
-both slip past the last slot.
+`reserve()` checks and counts in single SQL statements, so two messages
+arriving at once cannot both slip past the last slot.
 """
 
 from __future__ import annotations
 
 import logging
-import sqlite3
-from contextlib import closing
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 
+import db
 from config import settings
 
 log = logging.getLogger(__name__)
-
-USAGE_FILE = settings.base_dir / "usage.db"
-
-_SCHEMA = """
-CREATE TABLE IF NOT EXISTS ai_user_usage (
-    day      TEXT NOT NULL,
-    user_key TEXT NOT NULL,
-    used     INTEGER NOT NULL DEFAULT 0,
-    PRIMARY KEY (day, user_key)
-);
-CREATE TABLE IF NOT EXISTS ai_global_usage (
-    day  TEXT PRIMARY KEY,
-    used INTEGER NOT NULL DEFAULT 0
-);
-"""
 
 
 @dataclass(frozen=True)
@@ -72,138 +51,118 @@ class Quota:
         db_path: Path | None = None,
         user_cap: int | None = None,
         global_cap: int | None = None,
+        database: db.Database | None = None,
     ) -> None:
-        self.db_path = db_path or USAGE_FILE
+        # db_path: give the counters their own SQLite file (handy for tests).
+        # Otherwise they share the app database, which is what you want on Render.
+        self._own = database or (db.Database(path=db_path) if db_path else None)
         self.user_cap = user_cap if user_cap is not None else settings.ai_user_daily_cap
-        self.global_cap = (
-            global_cap if global_cap is not None else settings.ai_global_daily_cap
-        )
-        self._ensure_schema()
+        self.global_cap = global_cap if global_cap is not None else settings.ai_global_daily_cap
 
-    # ---------- internals ----------
-    def _connect(self) -> sqlite3.Connection:
-        conn = sqlite3.connect(self.db_path, timeout=5.0)
-        conn.execute("PRAGMA journal_mode=WAL")
-        return conn
-
-    def _ensure_schema(self) -> None:
-        with closing(self._connect()) as conn:
-            conn.executescript(_SCHEMA)
-            conn.commit()
+    @property
+    def db(self) -> db.Database:
+        return self._own or db.get_default()
 
     @staticmethod
     def _today() -> str:
         return date.today().isoformat()
 
+    def _used(self, day: str, user_key: str) -> tuple[int, int]:
+        user_row = self.db.query(
+            "SELECT used FROM ai_user_usage WHERE day=? AND user_key=?", (day, user_key)
+        )
+        global_row = self.db.query("SELECT used FROM ai_global_usage WHERE day=?", (day,))
+        return (
+            int(user_row[0]["used"]) if user_row else 0,
+            int(global_row[0]["used"]) if global_row else 0,
+        )
+
     # ---------- public API ----------
     def peek(self, user_key: str) -> QuotaDecision:
         """Current usage without spending any of it."""
-        day = self._today()
-        with closing(self._connect()) as conn:
-            user_row = conn.execute(
-                "SELECT used FROM ai_user_usage WHERE day=? AND user_key=?",
-                (day, user_key),
-            ).fetchone()
-            global_row = conn.execute(
-                "SELECT used FROM ai_global_usage WHERE day=?", (day,)
-            ).fetchone()
-        user_used = int(user_row[0]) if user_row else 0
-        global_used = int(global_row[0]) if global_row else 0
-        return self._decide(user_used, global_used)
+        return self._decide(*self._used(self._today(), user_key))
 
     def reserve(self, user_key: str) -> QuotaDecision:
         """Atomically check the caps and, if there is room, count one use."""
         day = self._today()
-        with closing(self._connect()) as conn:
-            try:
-                conn.execute("BEGIN IMMEDIATE")
-                user_row = conn.execute(
-                    "SELECT used FROM ai_user_usage WHERE day=? AND user_key=?",
-                    (day, user_key),
-                ).fetchone()
-                global_row = conn.execute(
-                    "SELECT used FROM ai_global_usage WHERE day=?", (day,)
-                ).fetchone()
-                user_used = int(user_row[0]) if user_row else 0
-                global_used = int(global_row[0]) if global_row else 0
+        try:
+            counted_global = self.db.query(
+                "INSERT INTO ai_global_usage (day, used) VALUES (?,1) "
+                "ON CONFLICT (day) DO UPDATE SET used = ai_global_usage.used + 1 "
+                "WHERE ai_global_usage.used < ? RETURNING used",
+                (day, self.global_cap),
+            )
+            if not counted_global:
+                return self._denied(day, user_key, "global_cap")
 
-                decision = self._decide(user_used, global_used)
-                if decision.allowed:
-                    conn.execute(
-                        "INSERT INTO ai_user_usage (day, user_key, used) VALUES (?,?,1) "
-                        "ON CONFLICT(day, user_key) DO UPDATE SET used = used + 1",
-                        (day, user_key),
-                    )
-                    conn.execute(
-                        "INSERT INTO ai_global_usage (day, used) VALUES (?,1) "
-                        "ON CONFLICT(day) DO UPDATE SET used = used + 1",
-                        (day,),
-                    )
-                conn.commit()
-                return decision
-            except sqlite3.Error as exc:
-                conn.rollback()
-                log.error("quota database error, blocking AI to stay safe: %s", exc)
-                # Fail closed: if we cannot count it, we do not spend it.
-                return QuotaDecision(
-                    allowed=False,
-                    reason="quota_error",
-                    user_used=0,
-                    user_cap=self.user_cap,
-                    global_used=0,
-                    global_cap=self.global_cap,
+            counted_user = self.db.query(
+                "INSERT INTO ai_user_usage (day, user_key, used) VALUES (?,?,1) "
+                "ON CONFLICT (day, user_key) DO UPDATE SET used = ai_user_usage.used + 1 "
+                "WHERE ai_user_usage.used < ? RETURNING used",
+                (day, user_key, self.user_cap),
+            )
+            if not counted_user:  # this customer is capped: give the global slot back
+                self.db.execute(
+                    "UPDATE ai_global_usage SET used = used - 1 WHERE day=? AND used > 0", (day,)
                 )
+                return self._denied(day, user_key, "user_cap")
+
+            user_used = int(counted_user[0]["used"]) - 1     # usage before this call
+            global_used = int(counted_global[0]["used"]) - 1
+            return self._decide(user_used, global_used)
+        except Exception as exc:  # noqa: BLE001 - fail closed on any database trouble
+            log.error("quota database error, blocking AI to stay safe: %s", type(exc).__name__)
+            return QuotaDecision(
+                allowed=False, reason="quota_error", user_used=0, user_cap=self.user_cap,
+                global_used=0, global_cap=self.global_cap,
+            )
 
     def release(self, user_key: str) -> None:
         """Give a slot back when the call failed without producing an answer."""
         day = self._today()
-        with closing(self._connect()) as conn:
-            conn.execute(
-                "UPDATE ai_user_usage SET used = MAX(0, used - 1) "
-                "WHERE day=? AND user_key=?",
+        try:
+            self.db.execute(
+                "UPDATE ai_user_usage SET used = used - 1 WHERE day=? AND user_key=? AND used > 0",
                 (day, user_key),
             )
-            conn.execute(
-                "UPDATE ai_global_usage SET used = MAX(0, used - 1) WHERE day=?",
-                (day,),
+            self.db.execute(
+                "UPDATE ai_global_usage SET used = used - 1 WHERE day=? AND used > 0", (day,)
             )
-            conn.commit()
+        except Exception as exc:  # noqa: BLE001
+            log.warning("quota release failed: %s", type(exc).__name__)
 
     def stats(self) -> dict[str, int | str]:
         """Numbers for the owner dashboard."""
         day = self._today()
-        with closing(self._connect()) as conn:
-            global_row = conn.execute(
-                "SELECT used FROM ai_global_usage WHERE day=?", (day,)
-            ).fetchone()
-            users = conn.execute(
-                "SELECT COUNT(*) FROM ai_user_usage WHERE day=? AND used > 0", (day,)
-            ).fetchone()
+        global_row = self.db.query("SELECT used FROM ai_global_usage WHERE day=?", (day,))
+        users = self.db.query(
+            "SELECT COUNT(*) AS n FROM ai_user_usage WHERE day=? AND used > 0", (day,)
+        )
         return {
             "day": day,
-            "global_used": int(global_row[0]) if global_row else 0,
+            "global_used": int(global_row[0]["used"]) if global_row else 0,
             "global_cap": self.global_cap,
             "user_cap": self.user_cap,
-            "customers_today": int(users[0]) if users else 0,
+            "customers_today": int(users[0]["n"]) if users else 0,
         }
+
+    def _denied(self, day: str, user_key: str, reason: str) -> QuotaDecision:
+        user_used, global_used = self._used(day, user_key)
+        return QuotaDecision(
+            allowed=False, reason=reason, user_used=user_used, user_cap=self.user_cap,
+            global_used=global_used, global_cap=self.global_cap,
+        )
 
     def _decide(self, user_used: int, global_used: int) -> QuotaDecision:
         if global_used >= self.global_cap:
-            reason = "global_cap"
-            allowed = False
+            reason, allowed = "global_cap", False
         elif user_used >= self.user_cap:
-            reason = "user_cap"
-            allowed = False
+            reason, allowed = "user_cap", False
         else:
-            reason = "ok"
-            allowed = True
+            reason, allowed = "ok", True
         return QuotaDecision(
-            allowed=allowed,
-            reason=reason,
-            user_used=user_used,
-            user_cap=self.user_cap,
-            global_used=global_used,
-            global_cap=self.global_cap,
+            allowed=allowed, reason=reason, user_used=user_used, user_cap=self.user_cap,
+            global_used=global_used, global_cap=self.global_cap,
         )
 
 

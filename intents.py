@@ -87,14 +87,14 @@ INTENT_LABELS: dict[str, str] = {
 # Used when nothing matches well enough. The bot refuses to guess.
 CLARIFY: dict[str, str] = {
     "en": (
-        "I want to give you the right answer, so let me check. "
-        "Is your question about prices, opening hours, location, delivery, "
-        "payment, placing an order, or booking an appointment?"
+        "I am not sure about that — I do not have that detail in our business info. "
+        "I can pass your question to the owner, or I can help with prices, "
+        "opening hours, location, delivery, payment, orders, or bookings."
     ),
     "sw": (
-        "Nataka kukupa jibu sahihi, kwa hiyo niulize upya. "
-        "Swali lako linahusu bei, saa za kufungua, mahali tulipo, usafirishaji, "
-        "malipo, kuweka oda, au kupanga miadi?"
+        "Sina uhakika kuhusu hilo — sina taarifa hiyo kwenye maelezo yetu. "
+        "Naweza kumtumia mmiliki swali lako, au kukusaidia na bei, saa za kufungua, "
+        "mahali tulipo, usafirishaji, malipo, oda, au miadi."
     ),
 }
 

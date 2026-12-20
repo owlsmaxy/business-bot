@@ -67,15 +67,12 @@
             "keywords": [
                 "thanks",
                 "thank",
-                "asante",
-                "appreciate",
-                "shukran"
+                "appreciate"
             ],
             "patterns": [
                 "thank you",
                 "thanks a lot",
                 "thank you so much",
-                "asante sana",
                 "i appreciate it",
                 "much appreciated"
             ],
@@ -235,7 +232,7 @@
                 "mnfungua lini",
                 "mko wazi leo"
             ],
-            "answer": "Tunafungua Jumatatu hadi Jumamosi, saa mbili asubuhi (8:00 AM) hadi saa moja jioni (7:00 PM). Jumapili na sikukuu tuko wazi."
+            "answer": "Tunafungua Jumatatu hadi Jumamosi, saa mbili asubuhi (8:00 AM) hadi saa moja jioni (7:00 PM). Jumapili na sikukuu tumefunga."
         },
         {
             "id": "hours_sunday",
@@ -641,7 +638,6 @@
                 "genuine",
                 "real",
                 "trust",
-                "genuine",
                 "registered",
                 "fraud",
                 "fake"
@@ -664,6 +660,7 @@
                 "utapeli",
                 "laghai",
                 "kweli",
+                "ukweli",
                 "halisi",
                 "kuaminika",
                 "msaada"

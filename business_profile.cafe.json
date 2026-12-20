@@ -1,0 +1,113 @@
+{
+    "_readme": [
+        "This is the ONLY business information the bot knows.",
+        "Everything inside \"public\" may be shown to a customer and may be sent to the free AI.",
+        "Everything inside \"private\" NEVER leaves this computer and is never sent to any AI.",
+        "Edit the values below - keys starting with _ are ignored by the bot.",
+        "Prices are numbers, currency is one string. Add or remove menu items freely.",
+        "Set \"personality\" to: \"professional\" (default), \"playful\" (English + Swahili mix), or \"friendly\"."
+    ],
+    "public": {
+        "id": "brew-and-bite",
+        "name": "Brew & Bite Café",
+        "personality": "friendly",
+        "tagline": "Fresh coffee, good food, right in the CBD.",
+        "about": "Brew & Bite Café is a cosy café on Moi Avenue, Nairobi. We serve fresh coffee, sandwiches, wraps, mandazi and juice, and take table bookings. This is a sample business for the Maxi demo.",
+        "languages": [
+            "en"
+        ],
+        "hours": {
+            "summary": "Mon-Sat 7:00 AM - 9:00 PM, Sunday 9:00 AM - 6:00 PM",
+            "holidays": "Open on public holidays, 9:00 AM - 6:00 PM"
+        },
+        "location": {
+            "address": "Moi Avenue, Nairobi CBD",
+            "landmark": "Next to the bus stage",
+            "directions": "Get off at the bus stage and look for the green Brew & Bite sign. We are on the ground floor.",
+            "map_url": ""
+        },
+        "contact": {
+            "phone": "0142914469",
+            "whatsapp": "254142914469",
+            "email": "",
+            "instagram": ""
+        },
+        "currency": "KES",
+        "menu": [
+            {
+                "name": "Cappuccino",
+                "price": 250,
+                "description": "Freshly brewed espresso with steamed milk foam."
+            },
+            {
+                "name": "Chicken sandwich",
+                "price": 450,
+                "description": "Grilled chicken, lettuce and tomato on toasted bread."
+            },
+            {
+                "name": "Beef chapati wrap",
+                "price": 380,
+                "description": "Minced beef rolled in a soft chapati."
+            },
+            {
+                "name": "Mandazi (4)",
+                "price": 100,
+                "description": "Four fresh, lightly sweet mandazi."
+            },
+            {
+                "name": "Fresh juice",
+                "price": 200,
+                "description": "Fruit of the day, pressed fresh."
+            }
+        ],
+        "payments": {
+            "accepted": [
+                "Cash",
+                "M-Pesa"
+            ],
+            "mpesa_number": "0142914469",
+            "deposit_required": false,
+            "note": "Pay at the café or on delivery. We never ask for payment before you receive your order."
+        },
+        "delivery": {
+            "available": true,
+            "areas": [
+                "Nairobi CBD",
+                "Upper Hill"
+            ],
+            "fee": "From KES 150 depending on distance",
+            "time": "About 30 to 45 minutes",
+            "pickup": "Free pickup at the café during opening hours"
+        },
+        "booking": {
+            "enabled": true,
+            "how": "Tell us the day, the time and how many people, and we confirm your table.",
+            "lead_time": "At least 30 minutes notice",
+            "cancellation": "Cancel free of charge up to 30 minutes before your booking"
+        },
+        "policies": {
+            "refunds": "If your order is not right, tell us within an hour and we will remake it or refund you.",
+            "returns": "Food and drink cannot be returned, but we will always fix a mistake.",
+            "warranty": "Every order comes with our freshness promise: if it is not right, we remake it."
+        },
+        "trust": {
+            "registered_name": "Brew & Bite Café Ltd",
+            "registered_since": "2021",
+            "physical_shop": true,
+            "note": "We have a real café you can visit, and we never ask for payment before you receive your order."
+        },
+        "how_we_work": [
+            "Ask Maxi about the menu, or tell it what you would like.",
+            "Order for pickup or delivery, or book a table, right in the chat.",
+            "We confirm by phone or message.",
+            "Pay at the café or on delivery (cash or M-Pesa)."
+        ]
+    },
+    "private": {
+        "_readme": "This block is never sent to a customer or to any AI. It must never be returned by an API endpoint.",
+        "owner_name": "Business Owner",
+        "owner_phone": "0142914469",
+        "internal_notes": "Do not promise discounts without asking the owner first.",
+        "cost_prices": {}
+    }
+}

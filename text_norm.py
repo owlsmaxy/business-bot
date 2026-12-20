@@ -77,6 +77,7 @@ SWAHILI_MARKERS = {
     "nataka", "naweza", "mnauza", "mnatoa", "mnafanya", "mko", "tuko",
     "asante", "karibu", "tafadhali", "habari", "mambo", "pole", "sana",
     "kufungua", "kufunga", "malipo", "usafirishaji", "mahali", "pesa",
+    "mnafungua", "mnafunga", "saa",
 }
 
 _WORD_RE = re.compile(r"[a-z0-9]+")
