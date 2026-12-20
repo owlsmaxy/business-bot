@@ -26,6 +26,7 @@ import re
 from dataclasses import dataclass
 
 import alerts
+import businesses
 import core
 import intents
 import storage
@@ -56,8 +57,14 @@ SORRY = "Sorry, something went wrong on our side. Please try again in a moment."
 _engine: AnswerEngine | None = None
 
 
-def get_engine() -> AnswerEngine:
+def scoped_channel(channel: str, business_id: str | None = None) -> str:
+    return f"{channel}:{business_id.strip().lower()}" if business_id else channel
+
+
+def get_engine(business_id: str | None = None) -> AnswerEngine:
     global _engine
+    if business_id:
+        return businesses.registry.engine(business_id)
     if _engine is None:
         _engine = AnswerEngine()
     return _engine
@@ -83,28 +90,32 @@ def respond(
     message: str,
     engine: AnswerEngine | None = None,
     record_user: bool = True,
+    business_id: str | None = None,
 ) -> Routed:
     """record_user=False is for the silent 'menu' the website sends on first load."""
     text = (message or "").strip()[:1000]
     user_id = str(user_id)
+    storage_channel = scoped_channel(channel, business_id)
+    selected_engine = engine or get_engine(business_id)
     if not text:
         return Routed(text="Please type a message.", layer="clarify")
 
     try:
-        history = storage.history(channel, user_id, 8)  # read BEFORE saving this message
+        history = storage.history(storage_channel, user_id, 8)  # read BEFORE saving this message
     except Exception as exc:  # noqa: BLE001
         log.warning("history unavailable (%s)", type(exc).__name__)
         history = []
     if record_user:
-        _safe_save(channel, user_id, "user", text)
+        _safe_save(storage_channel, user_id, "user", text)
 
     try:
-        routed = _route(channel, user_id, text, engine or get_engine(), history)
+        with core.catalog_context(selected_engine.catalog):
+            routed = _route(storage_channel, user_id, text, selected_engine, history)
     except Exception:  # noqa: BLE001
         log.exception("router failed")
         routed = Routed(text=SORRY, layer="error")
 
-    _safe_save(channel, user_id, "bot", routed.text)
+    _safe_save(storage_channel, user_id, "bot", routed.text)
     return routed
 
 

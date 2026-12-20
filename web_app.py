@@ -28,14 +28,17 @@ from itsdangerous import BadSignature, URLSafeTimedSerializer
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 import alerts
+import businesses
 import core
 import router
 import storage
+from transcribe import TranscriptionError, get_transcriber
 import vault
 from config import settings
 from quota import get_quota
 
 app = Flask(__name__)
+app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024
 # Render sits behind a proxy: trust its headers so request.url / the client IP are the real ones.
 app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
@@ -223,24 +226,33 @@ def session():
 @app.route("/chat", methods=["POST"])
 def chat():
     body = request.get_json(silent=True) or {}
+    business_id = str(body.get("business_id", "")).strip()[:40] or None
     user_id = str(body.get("user_id", ""))[:120]
     message = str(body.get("message", ""))[:500]
     if not vault.valid_session_id(user_id):
         return jsonify({"error": "bad_session", "reply": "Starting a new chat..."}), 401
     if not limiter.allow(f"ip:{_ip()}", 60, 60) or not limiter.allow(f"uid:{user_id}", 15, 60):
         return jsonify({"reply": "You are sending messages too fast. Please wait a moment."}), 429
-    routed = router.respond("web", user_id, message, record_user=not body.get("silent"))
+    try:
+        routed = router.respond("web", user_id, message, record_user=not body.get("silent"), business_id=business_id)
+    except ValueError:
+        return jsonify({"error": "unknown_business"}), 404
     return jsonify({"reply": routed.text})
 
 
 @app.route("/history")
 def history():
     user_id = request.args.get("user_id", "")[:120]
+    business_id = request.args.get("business_id", "")[:40] or None
     if not vault.valid_session_id(user_id):
         return jsonify({"error": "bad_session", "messages": []}), 401
     if not limiter.allow(f"hist:{_ip()}", 30, 60):
         return jsonify({"messages": []}), 429
-    rows = storage.history("web", user_id, 50)
+    try:
+        businesses.registry.resolve(business_id)
+    except ValueError:
+        return jsonify({"error": "unknown_business", "messages": []}), 404
+    rows = storage.history(router.scoped_channel("web", business_id), user_id, 50)
     return jsonify({"messages": [{"role": r["role"], "text": r["text"]} for r in rows]})
 
 
@@ -249,10 +261,33 @@ def forget():
     """Lets a customer delete their own chat history."""
     body = request.get_json(silent=True) or {}
     user_id = str(body.get("user_id", ""))[:120]
+    business_id = str(body.get("business_id", "")).strip()[:40] or None
     if not vault.valid_session_id(user_id):
         return jsonify({"error": "bad_session"}), 401
-    storage.forget("web", user_id)
+    try:
+        businesses.registry.resolve(business_id)
+    except ValueError:
+        return jsonify({"error": "unknown_business"}), 404
+    storage.forget(router.scoped_channel("web", business_id), user_id)
     return jsonify({"ok": True})
+
+
+@app.route("/transcribe", methods=["POST"])
+def transcribe_voice():
+    """Transcribe one short voice note locally when voice support is available."""
+    if not settings.voice_enabled:
+        return jsonify({"error": "voice_disabled", "message": "Voice input is not enabled."}), 503
+    upload = request.files.get("audio")
+    if upload is None or not upload.filename:
+        return jsonify({"error": "missing_audio", "message": "Attach an audio file."}), 400
+    suffix = ".oga"
+    if "." in upload.filename:
+        suffix = "." + upload.filename.rsplit(".", 1)[1].lower()[:8]
+    try:
+        result = get_transcriber().transcribe_bytes(upload.read(), suffix=suffix)
+    except TranscriptionError as exc:
+        return jsonify({"error": "transcription_failed", "message": str(exc)}), 503
+    return jsonify({"text": result.text, "duration_seconds": result.duration_seconds})
 
 
 # ---------- WhatsApp via Twilio ----------

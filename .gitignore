@@ -2,6 +2,7 @@
 .env
 *.env
 !.env.example
+.vscode/
 
 # --- local data: customers, orders, encrypted store ---
 *.db

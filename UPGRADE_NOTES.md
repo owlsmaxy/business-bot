@@ -8,6 +8,10 @@ config.py, core.py, storage.py, quota.py, web_app.py, answer_engine.py, ai_gemin
 Unchanged: faq_store.py, intents.py, matcher.py, text_norm.py, transcribe.py, faq.json, business_profile.json
 
 ## Render (free) setup
+The repository includes [render.yaml](./render.yaml) as a deploy blueprint. Review
+the service name and set the `sync: false` secrets in Render before creating the
+service.
+
 1. Supabase (free): New project -> Connect -> copy the "Session pooler" connection string -> DATABASE_URL.
 2. Render -> Web Service from your GitHub repo.
    Build command:  pip install -r requirements.txt

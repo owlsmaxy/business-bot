@@ -19,12 +19,25 @@ from __future__ import annotations
 
 import json
 import re
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 from datetime import datetime
 
 import db
 import vault
-from faq_store import load_catalog
+from faq_store import Catalog, load_catalog
+
+_catalog_override: ContextVar[Catalog | None] = ContextVar("catalog_override", default=None)
+
+
+@contextmanager
+def catalog_context(catalog: Catalog):
+    token = _catalog_override.set(catalog)
+    try:
+        yield
+    finally:
+        _catalog_override.reset(token)
 
 # Only used if business_profile.json has no menu at all.
 LEGACY_BUSINESS = {
@@ -45,7 +58,7 @@ LEGACY_BUSINESS = {
 
 def business() -> dict:
     """Business facts for the numbered menu, read from business_profile.json."""
-    pub = load_catalog().public or {}
+    pub = (_catalog_override.get() or load_catalog()).public or {}
     menu: dict[str, int] = {}
     for item in pub.get("menu") or []:
         if isinstance(item, dict) and item.get("name") and item.get("price") is not None:

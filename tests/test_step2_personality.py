@@ -3,6 +3,7 @@
 import sys
 import tempfile
 import unittest
+from dataclasses import replace
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -79,11 +80,18 @@ class TestStep2Personality(unittest.TestCase):
         self.assertIn("playful", sys_text.lower())
         self.assertEqual(sent_payload["generationConfig"]["maxOutputTokens"], 160)
 
-    def test_ai_output_enforces_short_reply_limit(self):
+    def test_ai_output_trims_at_last_complete_sentence(self):
         cat = load_catalog(force=True)
-        long_reply = "word " * 56
-        self.assertIsNone(filter_ai_output(long_reply, cat))
+        long_reply = "First sentence is short enough. " + "word " * 50 + "Second sentence is too long."
+        trimmed = filter_ai_output(long_reply, cat)
+        self.assertEqual(trimmed, "First sentence is short enough.")
         self.assertIsNotNone(filter_ai_output("A concise reply is fine.", cat))
+
+    def test_configured_reply_limit_is_used(self):
+        cat = load_catalog(force=True)
+        cfg = replace(_ai_settings(), ai_max_reply_words=4)
+        reply = filter_ai_output("One two three four. This sentence is removed.", cat, cfg.ai_max_reply_words)
+        self.assertEqual(reply, "One two three four.")
 
     def test_local_greetings_adapt_to_personality(self):
         base_cat = load_catalog(force=True)

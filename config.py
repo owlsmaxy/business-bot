@@ -93,6 +93,8 @@ class Settings:
     secret_key: str = ""               # signs customer session ids + the admin cookie
     chat_retention_days: int = 90
     cors_origins: tuple[str, ...] = ()  # sites allowed to call /chat (your GitHub Pages site)
+    ai_max_reply_words: int = 55
+    businesses_dir: Path = BASE_DIR / "businesses"
 
     # Owner alerts (every channel is optional)
     telegram_bot_token: str = ""
@@ -155,6 +157,8 @@ def load_settings() -> Settings:
         cors_origins=tuple(
             o.strip().rstrip("/") for o in _text("CORS_ORIGINS").split(",") if o.strip()
         ),
+        ai_max_reply_words=int(_number("AI_MAX_REPLY_WORDS", 55, 1)),
+        businesses_dir=_path("BUSINESSES_DIR", "businesses"),
         telegram_bot_token=_text("TELEGRAM_BOT_TOKEN") or _text("BOT_TOKEN"),
         owner_email=_text("OWNER_EMAIL"),
         smtp_host=_text("SMTP_HOST"),

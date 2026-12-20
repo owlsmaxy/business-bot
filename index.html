@@ -10,7 +10,7 @@
     <meta name="author" content="MaxiAlts">
     <meta name="theme-color" content="#0b1020">
     <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+            content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' http://localhost:5000 https://*.onrender.com; object-src 'none'; base-uri 'none'; form-action 'none'">
     <meta name="referrer" content="no-referrer">
     <link rel="canonical" href="https://maxialts.github.io/maxi-bot/">
     <meta property="og:type" content="website">
@@ -132,6 +132,28 @@
             max-width: 30em;
             margin: 18px 0 28px
         }
+
+        .eyebrow {
+            color: var(--am);
+            font: 700 13px var(--fh);
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            margin-bottom: 14px
+        }
+
+        .demo-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            color: var(--mu);
+            font-size: 13px;
+            margin-bottom: 14px
+        }
+
+        .demo-meta strong { color: var(--tx) }
+        .connection { color: var(--am) }
+        .connection.live { color: #7df2b2 }
 
         .btn {
             display: inline-block;
@@ -778,6 +800,7 @@
     <main>
         <div class="w hero">
             <div>
+                <div class="eyebrow">Customer support that keeps moving</div>
                 <h1>Maxi answers your customers while you run the business.</h1>
                 <p class="lead">A chatbot for small businesses that shares prices, hours and location, takes orders, and
                     books appointments, day and night.</p>
@@ -785,6 +808,7 @@
                     target="_blank" rel="noopener">Chat on WhatsApp</a>
             </div>
             <div class="panel" id="demo">
+                <div class="demo-meta"><strong>Brew &amp; Bite Café</strong><span class="connection" id="connection">Checking connection…</span></div>
                 <div class="maxi" id="maxi" data-mood="welcome" aria-hidden="true">
                     <div class="antenna"></div>
                     <div class="head">
@@ -799,7 +823,7 @@
                     <div class="arm"></div>
                 </div>
                 <div class="say" id="say" role="status">Welcome back!</div>
-                <div id="log" aria-live="polite"></div>
+                <div id="log" aria-live="polite" aria-label="Chat messages"></div>
                 <div class="chips" id="chips"><button data-q="What is on your menu?">Menu</button><button data-q="What are your opening hours?">Hours</button><button data-q="Where are you located?">Location</button><button data-q="I would like to place an order">Order</button><button data-q="I want to book a table">Book a table</button><button data-q="I want to speak to the owner">Talk to owner</button></div>
                 <form id="chat"><input id="msg" autocomplete="off" aria-label="Message Maxi"
                         placeholder="Ask Maxi anything…"><button class="btn main" type="submit">Send</button></form>
@@ -868,13 +892,11 @@
         <section id="pricing">
             <div class="w">
                 <h2>Pricing</h2>
-                <p class="lead" style="margin-bottom:0">Pick a plan that fits your business. All prices in Kenyan
-                    shillings.</p>
+                <p class="lead" style="margin-bottom:0">Choose the setup that fits your business. We’ll confirm the exact quote after learning what you need.</p>
                 <div class="plans">
-                    <!-- EDIT: replace "KES ___" with your own prices, and change the lists to match what you offer -->
                     <div class="plan">
                         <h3>Starter</h3>
-                        <div class="price">KES ___</div>
+                        <div class="price">Custom quote</div>
                         <ul>
                             <li>Maxi on one app (Telegram)</li>
                             <li>Prices, hours and location answers</li>
@@ -883,7 +905,7 @@
                     </div>
                     <div class="plan pop">
                         <h3>Business</h3>
-                        <div class="price">KES ___</div>
+                        <div class="price">Custom quote</div>
                         <ul>
                             <li>Everything in Starter</li>
                             <li>Appointment booking</li>
@@ -893,7 +915,7 @@
                     </div>
                     <div class="plan">
                         <h3>Pro</h3>
-                        <div class="price">KES ___</div>
+                        <div class="price">Custom quote</div>
                         <ul>
                             <li>Everything in Business</li>
                             <li>Saves appointments and customer data</li>
@@ -931,9 +953,7 @@
         <section id="contact">
             <div class="w">
                 <h2>Get Maxi for your business</h2>
-                <p class="lead" style="margin-bottom:0">Send a message and I will reply on WhatsApp. Or email <a
-                        href="mailto:your-email@example.com">your-email@example.com</a><!-- EDIT: put your real email here (twice) -->.
-                </p>
+                <p class="lead" style="margin-bottom:0">Tell us what you want Maxi to handle. We’ll reply on WhatsApp with the next steps.</p>
                 <form class="cf" id="cf">
                     <input id="cn" required placeholder="Your name" aria-label="Your name">
                     <input id="cb" required placeholder="Your business" aria-label="Your business">
@@ -1003,16 +1023,20 @@
         const RENDER_URL = 'https://YOUR-APP.onrender.com';   // <-- put your Render address here
         const LOCAL = ['localhost', '127.0.0.1', ''].includes(location.hostname);
         const API = (LOCAL ? 'http://localhost:5000' : RENDER_URL).replace(/\/$/, '');
-        const UID_KEY = 'maxi-live-uid';
+        const connection = $('#connection');
+        connection.textContent = LOCAL ? 'Local API' : (RENDER_URL.includes('YOUR-APP') ? 'Demo fallback' : 'Live API');
+        if (LOCAL || !RENDER_URL.includes('YOUR-APP')) connection.classList.add('live');
+        const BUSINESS_ID = 'brew-and-bite'; // Change this to an allow-listed business id.
+        const UID_KEY = 'maxi-live-uid-' + BUSINESS_ID;
         let uid = null; try {uid = localStorage.getItem(UID_KEY)} catch (e) { }
         const call = (path, opt) => fetch(API + path, Object.assign({signal: AbortSignal.timeout(60000)}, opt));
         async function newSession() {
-            uid = (await (await call('/session', {method: 'POST'})).json()).user_id;
+            uid = (await (await call('/session', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({business_id: BUSINESS_ID})})).json()).user_id;
             try {localStorage.setItem(UID_KEY, uid)} catch (e) { }
         }
         async function ask(text) {
             if (!uid) await newSession();
-            const post = () => call('/chat', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({user_id: uid, message: text})});
+            const post = () => call('/chat', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({user_id: uid, business_id: BUSINESS_ID, message: text})});
             let r = await post();
             if (r.status === 401) {await newSession(); r = await post()}
             const d = await r.json(); if (!d.reply) throw new Error('empty'); return d.reply;
@@ -1064,8 +1088,21 @@
         });
         $('#yr').textContent = new Date().getFullYear();
         const GREET = 'Hi! I’m Maxi, the assistant for Brew & Bite Café. Ask me anything or tap a button below.';
-        if (hist.length) hist.forEach(([t, w]) => add(t, w, false)); else add(GREET, 'bot');
-        $('#clr').onclick = () => {if (uid) call('/forget', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({user_id: uid})}).catch(() => { }); uid = null; try {localStorage.removeItem(UID_KEY)} catch (e) { } hist = []; try {localStorage.removeItem(KEY)} catch (e) { } log.textContent = ''; add(GREET, 'bot')};
+        async function loadServerHistory() {
+            if (!uid) return false;
+            const res = await call('/history?user_id=' + encodeURIComponent(uid) + '&business_id=' + encodeURIComponent(BUSINESS_ID));
+            if (!res.ok) return false;
+            const data = await res.json();
+            if (!data.messages || !data.messages.length) return false;
+            data.messages.forEach(m => add(m.text, m.role === 'user' ? 'me' : 'bot', false));
+            return true;
+        }
+        async function initHistory() {
+            if (hist.length) hist.forEach(([t, w]) => add(t, w, false));
+            else if (!await loadServerHistory()) add(GREET, 'bot');
+        }
+        initHistory();
+        $('#clr').onclick = () => {if (uid) call('/forget', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({user_id: uid, business_id: BUSINESS_ID})}).catch(() => { }); uid = null; try {localStorage.removeItem(UID_KEY)} catch (e) { } hist = []; try {localStorage.removeItem(KEY)} catch (e) { } log.textContent = ''; add(GREET, 'bot')};
         mood('welcome', 2500); idle();
     </script>
 </body>

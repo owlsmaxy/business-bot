@@ -360,7 +360,9 @@ class AnswerEngine:
             self.quota.release(user_key)
             return None
 
-        safe_text = filter_ai_output(str(result.text), self.catalog)
+        safe_text = filter_ai_output(
+            str(result.text), self.catalog, self.ai.config.ai_max_reply_words
+        )
         if safe_text is None:
             log.warning("AI output discarded by filter - falling back to Layer 1")
             return None

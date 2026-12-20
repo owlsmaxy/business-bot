@@ -63,16 +63,19 @@ PERSONALITY_TONES: dict[str, str] = {
 }
 
 
-def build_system_prompt(personality: str = "professional") -> str:
+def build_system_prompt(
+    personality: str = "professional", max_words: int = 55
+) -> str:
     """Combine core safety rules with the business's chosen personality."""
     tone = PERSONALITY_TONES.get(personality, PERSONALITY_TONES["professional"])
-    return f"{SYSTEM_PROMPT} {tone}"
+    prompt = SYSTEM_PROMPT.replace("under 55 words", f"under {max_words} words")
+    return f"{prompt} {tone}"
 
 REQUEST_TIMEOUT_FLOOR = 3.0
 MAX_QUESTION_CHARS = 600
 MAX_HISTORY_CHARS = 1200
 MAX_ANSWER_CHARS = 900
-MAX_ANSWER_WORDS = 55
+DEFAULT_MAX_ANSWER_WORDS = 55
 
 # Keys that must never appear in a prompt. Used as a last-line assertion.
 PRIVATE_KEYS = (
@@ -187,12 +190,27 @@ def _allowed_public_contacts(catalog: Catalog) -> tuple[set[str], set[str]]:
     return phones, emails
 
 
-def filter_ai_output(text: str, catalog: Catalog) -> str | None:
-    """Validate an AI reply before sending it. Returns None if unsafe."""
+def _trim_to_sentence(text: str, max_words: int) -> str | None:
+    """Keep the longest complete sentence that fits the configured limit."""
+    if len(text.split()) <= max_words:
+        return text.strip()
+    last_end = 0
+    for match in re.finditer(r"[^.!?]*[.!?]+(?=\s|$)", text):
+        candidate = text[:match.end()].strip()
+        if len(candidate.split()) <= max_words:
+            last_end = match.end()
+    return text[:last_end].strip() or None
+
+
+def filter_ai_output(
+    text: str, catalog: Catalog, max_words: int = DEFAULT_MAX_ANSWER_WORDS
+) -> str | None:
+    """Validate and shorten an AI reply before sending it. Returns None if unsafe."""
     if not text or not text.strip():
         return None
-    if len(text.split()) > MAX_ANSWER_WORDS:
-        log.warning("AI output blocked: exceeded short-reply word limit")
+    text = _trim_to_sentence(text, max_words)
+    if text is None:
+        log.warning("AI output discarded: no complete sentence fits word limit")
         return None
     lower = text.lower()
     if any(term in lower for term in _BLOCKED_OUTPUT_TERMS):
@@ -251,7 +269,7 @@ class _BaseAiClient:
             return AiResult(error="privacy_blocked")
 
         prompt = self._build_prompt(question, facts, history or [])
-        system_prompt = build_system_prompt(catalog.personality)
+        system_prompt = build_system_prompt(catalog.personality, self.config.ai_max_reply_words)
         timeout = max(REQUEST_TIMEOUT_FLOOR, self.config.ai_timeout_seconds)
         url, headers, payload = self._build_request(prompt, system_prompt)
 

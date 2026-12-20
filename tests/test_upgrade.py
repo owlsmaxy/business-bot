@@ -5,6 +5,7 @@ Every test uses its own temporary database and a throwaway key, so nothing
 touches your real data.
 """
 import os
+import io
 import sqlite3
 import sys
 from pathlib import Path
@@ -240,6 +241,29 @@ def test_whatsapp_signature_is_enforced():
     assert r.status_code == 200 and b"<Message>" in r.data and b"Service" in r.data
     assert c.post("/whatsapp", data=form, headers={"X-Twilio-Signature": "bad"}).status_code == 403
     object.__setattr__(web_app.settings, "twilio_auth_token", "")
+
+
+def test_transcribe_endpoint(monkeypatch):
+    import web_app
+    from transcribe import Transcription
+
+    c = web_app.app.test_client()
+    object.__setattr__(web_app.settings, "voice_enabled", True)
+
+    class FakeTranscriber:
+        def transcribe_bytes(self, data, suffix):
+            assert data == b"audio"
+            assert suffix == ".oga"
+            return Transcription("hello from voice", 1.25)
+
+    monkeypatch.setattr(web_app, "get_transcriber", lambda: FakeTranscriber())
+    response = c.post(
+        "/transcribe",
+        data={"audio": (io.BytesIO(b"audio"), "note.oga")},
+        content_type="multipart/form-data",
+    )
+    assert response.status_code == 200
+    assert response.get_json() == {"text": "hello from voice", "duration_seconds": 1.25}
 
 
 def test_natural_chat_during_an_order_and_item_names():

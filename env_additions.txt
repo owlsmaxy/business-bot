@@ -27,4 +27,6 @@ OWNER_WHATSAPP_TO=whatsapp:+254XXXXXXXXX
 CORS_ORIGINS=                 # e.g. https://maxialts.github.io  (only if a separate site calls /chat)
 CHAT_RETENTION_DAYS=90
 AI_SMALL_TALK=false           # true = greetings and thanks may also use the free AI
+AI_MAX_REPLY_WORDS=55         # trim AI output at the last complete sentence
 VOICE_ENABLED=false           # keep false on Render for now (no ffmpeg / speech model there)
+BUSINESSES_DIR=businesses     # optional multi-business directory; each child has profile + FAQ JSON
