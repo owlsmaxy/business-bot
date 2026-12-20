@@ -8,7 +8,7 @@ from unittest.mock import MagicMock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from ai_gemini import GeminiClient, build_system_prompt  # noqa: E402
+from ai_gemini import GeminiClient, build_system_prompt, filter_ai_output  # noqa: E402
 from answer_engine import AnswerEngine  # noqa: E402
 from config import Settings  # noqa: E402
 from faq_store import Catalog, load_catalog  # noqa: E402
@@ -78,6 +78,12 @@ class TestStep2Personality(unittest.TestCase):
         sys_text = sent_payload["systemInstruction"]["parts"][0]["text"]
         self.assertIn("playful", sys_text.lower())
         self.assertEqual(sent_payload["generationConfig"]["maxOutputTokens"], 160)
+
+    def test_ai_output_enforces_short_reply_limit(self):
+        cat = load_catalog(force=True)
+        long_reply = "word " * 56
+        self.assertIsNone(filter_ai_output(long_reply, cat))
+        self.assertIsNotNone(filter_ai_output("A concise reply is fine.", cat))
 
     def test_local_greetings_adapt_to_personality(self):
         base_cat = load_catalog(force=True)

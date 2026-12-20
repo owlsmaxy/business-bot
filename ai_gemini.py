@@ -72,6 +72,7 @@ REQUEST_TIMEOUT_FLOOR = 3.0
 MAX_QUESTION_CHARS = 600
 MAX_HISTORY_CHARS = 1200
 MAX_ANSWER_CHARS = 900
+MAX_ANSWER_WORDS = 55
 
 # Keys that must never appear in a prompt. Used as a last-line assertion.
 PRIVATE_KEYS = (
@@ -189,6 +190,9 @@ def _allowed_public_contacts(catalog: Catalog) -> tuple[set[str], set[str]]:
 def filter_ai_output(text: str, catalog: Catalog) -> str | None:
     """Validate an AI reply before sending it. Returns None if unsafe."""
     if not text or not text.strip():
+        return None
+    if len(text.split()) > MAX_ANSWER_WORDS:
+        log.warning("AI output blocked: exceeded short-reply word limit")
         return None
     lower = text.lower()
     if any(term in lower for term in _BLOCKED_OUTPUT_TERMS):

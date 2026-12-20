@@ -101,8 +101,9 @@ class TestStep1AiAndSafety(unittest.TestCase):
 
             engine = AnswerEngine(catalog=self.catalog, ai=ai, quota=quota)
 
-            # First open message goes to AI.
-            first = engine.answer("hello", user_key="u1")
+            # First open question goes to AI. Greetings intentionally stay local
+            # unless AI_SMALL_TALK=true, so use a non-small-talk question here.
+            first = engine.answer("tell me something about your business", user_key="u1")
             self.assertEqual(first.layer, "ai")
             self.assertIn("Welcome", first.text)
 
