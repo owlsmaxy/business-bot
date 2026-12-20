@@ -32,14 +32,30 @@
             --bg: #0b1020;
             --s1: #121a33;
             --s2: #1b2650;
-            --tx: #e8ecff;
-            --mu: #9aa6d1;
-            --cy: #5ee7ff;
+            --tx: #f8fbff;
+            --mu: #9fb0d0;
+            --cy: #22d3ee;
+            --blue: #1e6bff;
             --vi: #8b7bff;
             --am: #ffc857;
             --pk: #ff7aa8;
+            --border: rgba(159, 176, 208, .2);
+            --nav: rgba(11, 16, 32, .86);
+            --accent: linear-gradient(135deg, #1e6bff, #22d3ee);
+            --glow: 0 18px 50px rgba(30, 107, 255, .18);
             --ff: 'DM Sans', system-ui, sans-serif;
             --fh: 'Sora', 'DM Sans', system-ui, sans-serif
+        }
+
+        [data-theme="light"] {
+            --bg: #eef4ff;
+            --s1: #ffffff;
+            --s2: #e3edff;
+            --tx: #0b1020;
+            --mu: #53627e;
+            --border: rgba(43, 73, 125, .18);
+            --nav: rgba(238, 244, 255, .88);
+            --glow: 0 18px 50px rgba(30, 107, 255, .12)
         }
 
         * {
@@ -52,7 +68,7 @@
         }
 
         body {
-            background: var(--bg);
+            background: radial-gradient(circle at 70% 8%, rgba(30, 107, 255, .18), transparent 34%), var(--bg);
             color: var(--tx);
             font: 17px/1.6 var(--ff);
             -webkit-font-smoothing: antialiased
@@ -77,9 +93,9 @@
             position: sticky;
             top: 0;
             z-index: 5;
-            background: #0b1020e6;
+            background: var(--nav);
             backdrop-filter: blur(8px);
-            border-bottom: 1px solid #ffffff14
+            border-bottom: 1px solid var(--border)
         }
 
         nav .w {
@@ -89,20 +105,80 @@
             height: 60px
         }
 
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            color: var(--tx);
+            text-decoration: none
+        }
+
+        .brand-mark {
+            display: grid;
+            place-items: center;
+            width: 34px;
+            height: 34px;
+            border-radius: 11px;
+            background: var(--accent);
+            color: #fff;
+            font-size: 18px;
+            box-shadow: 0 8px 22px rgba(30, 107, 255, .25)
+        }
+
         nav b {
             font: 800 20px var(--fh)
         }
 
-        nav div a {
-            color: var(--mu);
-            text-decoration: none;
-            margin-left: 20px;
-            font-size: 15px
+        .nav-menu,
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 18px
         }
 
-        nav div a:hover {
+        .nav-links a,
+        .nav-dropdown > button {
+            color: var(--mu);
+            text-decoration: none;
+            font: 500 15px var(--ff);
+            background: none;
+            border: 0;
+            cursor: pointer
+        }
+
+        .nav-links a:hover,
+        .nav-dropdown > button:hover {
             color: var(--tx)
         }
+
+        .nav-dropdown { position: relative }
+        .dropdown-menu {
+            position: absolute;
+            top: calc(100% + 14px);
+            left: -14px;
+            display: none;
+            min-width: 190px;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: var(--s1);
+            box-shadow: var(--glow)
+        }
+        .nav-dropdown.open .dropdown-menu { display: grid; gap: 4px }
+        .dropdown-menu a { padding: 8px 10px; color: var(--mu); text-decoration: none; border-radius: 10px; font-size: 14px }
+        .dropdown-menu a:hover { background: var(--s2); color: var(--tx) }
+
+        .theme-toggle,
+        .menu-toggle {
+            border: 1px solid var(--border);
+            background: var(--s1);
+            color: var(--tx);
+            border-radius: 999px;
+            width: 38px;
+            height: 38px;
+            cursor: pointer
+        }
+        .menu-toggle { display: none; font-size: 18px }
 
         h1,
         h2,
@@ -115,6 +191,26 @@
             font-size: clamp(34px, 5.5vw, 56px);
             font-weight: 800;
             letter-spacing: -.02em
+        }
+
+        .hero h1 .gradient-text {
+            background: var(--accent);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 7px 12px;
+            margin-bottom: 16px;
+            border: 1px solid rgba(34, 211, 238, .35);
+            border-radius: 999px;
+            color: var(--cy);
+            background: rgba(34, 211, 238, .08);
+            font-size: 13px;
+            font-weight: 700
         }
 
         h2 {
@@ -158,19 +254,23 @@
         .btn {
             display: inline-block;
             padding: 13px 22px;
-            border-radius: 12px;
+            border-radius: 999px;
             font-weight: 700;
             text-decoration: none;
-            border: 2px solid var(--cy);
+            border: 1px solid var(--cy);
             color: var(--cy);
             cursor: pointer;
             background: none;
-            font: 700 16px var(--ff)
+            font: 700 16px var(--ff);
+            transition: transform .2s ease, box-shadow .2s ease, background .2s ease
         }
 
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(30, 107, 255, .24) }
+
         .btn.main {
-            background: var(--cy);
-            color: #04111a
+            background: var(--accent);
+            border-color: transparent;
+            color: #fff
         }
 
         .btn+.btn {
@@ -182,7 +282,8 @@
             grid-template-columns: 1.05fr 1fr;
             gap: 44px;
             align-items: center;
-            padding: 56px 0 40px
+            padding: 72px 0 48px;
+            min-height: 650px
         }
 
         .panel {
@@ -768,9 +869,58 @@
                 grid-template-columns: 1fr
             }
 
-            nav div a:nth-child(n+4) {
-                display: none
+            nav .w { position: relative }
+            .menu-toggle { display: block }
+            .nav-menu {
+                position: absolute;
+                top: calc(100% + 1px);
+                left: 22px;
+                right: 22px;
+                display: none;
+                align-items: stretch;
+                padding: 14px;
+                border: 1px solid var(--border);
+                border-radius: 18px;
+                background: var(--s1);
+                box-shadow: var(--glow)
             }
+            .nav-menu.open { display: grid; gap: 14px }
+            .nav-links { display: grid; gap: 8px }
+            .nav-links a, .nav-dropdown > button { padding: 8px 4px; text-align: left }
+            .dropdown-menu { position: static; margin-top: 6px; box-shadow: none; background: var(--s2) }
+            .nav-demo { text-align: center }
+            .theme-toggle { justify-self: end }
+            .hero { padding-top: 48px; min-height: auto }
+            .btn+.btn { margin: 12px 0 0; margin-left: 0 }
+        }
+
+        [data-theme="light"] .panel,
+        [data-theme="light"] .f,
+        [data-theme="light"] .step,
+        [data-theme="light"] .plan,
+        [data-theme="light"] details {
+            border-color: var(--border);
+            box-shadow: 0 12px 35px rgba(31, 64, 120, .08)
+        }
+
+        [data-theme="light"] .plan.pop { background: #e3edff }
+        [data-theme="light"] .cf input,
+        [data-theme="light"] .cf textarea { border-color: var(--border) }
+
+        @media(max-width:430px) {
+            .hero h1 { font-size: 38px }
+            .hero .btn { width: 100%; text-align: center }
+            .panel { padding: 16px 14px }
+            .demo-meta { align-items: flex-start; flex-direction: column; gap: 4px }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            .btn { transition: none }
+        }
+
+        /* Keep the existing reduced-motion rule below as the source of truth. */
+        @media(max-width:820px) {
+            .nav-dropdown.open .dropdown-menu { display: grid }
         }
 
         @media(prefers-reduced-motion:reduce) {
@@ -787,25 +937,41 @@
         .b.typing i:nth-child(3) { animation-delay: .3s }
         @keyframes dotjump { 50% { transform: translateY(-4px) } }
     </style>
+    <script src="site_config.js"></script>
 </head>
 
 <body>
     <nav>
-        <div class="w"><b>Maxi</b>
-            <div><a href="#features">Features</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a
-                    href="#faq">FAQ</a><a href="#contact">Contact</a></div>
+        <div class="w">
+            <a class="brand" href="#top" aria-label="Maxi home"><span class="brand-mark" aria-hidden="true">◉</span><b>Maxi</b></a>
+            <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation" aria-expanded="false">☰</button>
+            <div class="nav-menu" id="navMenu">
+                <div class="nav-links">
+                    <div class="nav-dropdown" id="featuresDropdown">
+                        <button type="button" aria-expanded="false" aria-controls="featuresMenu">Features⌄</button>
+                        <div class="dropdown-menu" id="featuresMenu">
+                            <a href="#features">Instant responses</a>
+                            <a href="#features">Take orders</a>
+                            <a href="#features">Book appointments</a>
+                            <a href="#features">Remember customers</a>
+                        </div>
+                    </div>
+                    <a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="#contact">Contact</a>
+                </div>
+                <a class="btn main nav-demo" href="#demo">Try the live demo</a>
+                <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light theme" title="Toggle theme">☼</button>
+            </div>
         </div>
     </nav>
 
-    <main>
+    <main id="top">
         <div class="w hero">
             <div>
-                <div class="eyebrow">Customer support that keeps moving</div>
-                <h1>Maxi answers your customers while you run the business.</h1>
-                <p class="lead">A chatbot for small businesses that shares prices, hours and location, takes orders, and
-                    books appointments, day and night.</p>
-                <a class="btn main" href="#demo">Try the live demo</a><a class="btn" href="https://wa.me/254142914469"
-                    target="_blank" rel="noopener">Chat on WhatsApp</a>
+                <div class="hero-badge">Smart Chatbot for Kenyan Businesses</div>
+                <h1>Maxi answers your customers while you <span class="gradient-text">run the business.</span></h1>
+                <p class="lead">An intelligent auto-reply chatbot that handles common questions, takes simple orders, and books appointments.</p>
+                <a class="btn main" id="heroDemo" href="#demo">▶ Try the live demo</a><a class="btn" id="whatsappCta"
+                    href="https://wa.me/254142914469?text=Hi%20Maxi%2C%20I%20want%20a%20chatbot%20for%20my%20business" target="_blank" rel="noopener">◉ Chat on WhatsApp</a>
             </div>
             <div class="panel" id="demo">
                 <div class="demo-meta"><strong>Brew &amp; Bite Café</strong><span class="connection" id="connection">Checking connection…</span></div>
@@ -972,6 +1138,37 @@
 
     <script>
         const $ = s => document.querySelector(s);
+        const SITE = window.MAXI_SITE_CONFIG || {};
+        const themeToggle = $('#themeToggle');
+        const savedTheme = (() => { try { return localStorage.getItem('maxi-theme') } catch (e) { return null } })();
+        const preferredTheme = savedTheme || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        function setTheme(theme) {
+            document.documentElement.dataset.theme = theme;
+            themeToggle.textContent = theme === 'light' ? '☾' : '☼';
+            themeToggle.setAttribute('aria-label', theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme');
+            try { localStorage.setItem('maxi-theme', theme) } catch (e) { }
+        }
+        setTheme(preferredTheme);
+        themeToggle.addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'));
+        const navMenu = $('#navMenu'), menuToggle = $('#menuToggle');
+        menuToggle.addEventListener('click', () => {
+            const open = navMenu.classList.toggle('open');
+            menuToggle.setAttribute('aria-expanded', String(open));
+            menuToggle.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+        });
+        const featuresDropdown = $('#featuresDropdown'), featuresButton = featuresDropdown.querySelector('button');
+        featuresButton.addEventListener('click', () => {
+            const open = featuresDropdown.classList.toggle('open');
+            featuresButton.setAttribute('aria-expanded', String(open));
+        });
+        document.addEventListener('click', event => {
+            if (!featuresDropdown.contains(event.target)) {
+                featuresDropdown.classList.remove('open');
+                featuresButton.setAttribute('aria-expanded', 'false');
+            }
+        });
+        $('#heroDemo').addEventListener('click', () => setTimeout(() => $('#msg').focus(), 250));
+        $('#whatsappCta').href = 'https://wa.me/' + (SITE.whatsappNumber || '254142914469') + '?text=' + encodeURIComponent(SITE.whatsappMessage || 'Hi Maxi, I want a chatbot for my business');
         const maxi = $('#maxi'), say = $('#say'), log = $('#log'), inp = $('#msg'), chat = $('#chat');
         const says = {happy: 'Happy to help!', welcome: 'Welcome back!', thinking: 'Let me think…', surprised: 'Oh! Hello!', sleepy: 'zzz…', love: 'Aww, thank you!', confused: 'Hmm, I didn’t get that.', sad: 'Oh no…', sorry: 'I’m so sorry!'};
         let idleT, moodT;
@@ -1026,7 +1223,7 @@
         const connection = $('#connection');
         connection.textContent = LOCAL ? 'Local API' : (RENDER_URL.includes('YOUR-APP') ? 'Demo fallback' : 'Live API');
         if (LOCAL || !RENDER_URL.includes('YOUR-APP')) connection.classList.add('live');
-        const BUSINESS_ID = 'brew-and-bite'; // Change this to an allow-listed business id.
+        const BUSINESS_ID = SITE.businessId || 'brew-and-bite';
         const UID_KEY = 'maxi-live-uid-' + BUSINESS_ID;
         let uid = null; try {uid = localStorage.getItem(UID_KEY)} catch (e) { }
         const call = (path, opt) => fetch(API + path, Object.assign({signal: AbortSignal.timeout(60000)}, opt));
