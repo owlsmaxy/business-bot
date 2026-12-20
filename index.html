@@ -944,7 +944,7 @@
 <body>
     <nav>
         <div class="w">
-            <a class="brand" href="#top" aria-label="Maxi home"><span class="brand-mark" aria-hidden="true">◉</span><b>Maxi</b></a>
+            <a class="brand" href="#top" aria-label="Maxi home"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" focusable="false"><rect x="7" y="10" width="26" height="22" rx="9" fill="white"/><rect x="10" y="15" width="20" height="10" rx="4" fill="#07152e"/><circle cx="16" cy="20" r="2" fill="#22d3ee"/><circle cx="24" cy="20" r="2" fill="#22d3ee"/><path d="M18 27c1.5 1.5 2.5 1.5 4 0" fill="none" stroke="#1e6bff" stroke-width="1.5" stroke-linecap="round"/><path d="M20 10V5" stroke="white" stroke-width="2"/><circle cx="20" cy="4" r="2" fill="#22d3ee"/></svg></span><b>Maxi</b></a>
             <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation" aria-expanded="false">☰</button>
             <div class="nav-menu" id="navMenu">
                 <div class="nav-links">
@@ -977,17 +977,33 @@
             <div class="panel maxi-widget" id="demo" data-maxi-theme="premium-dark">
                 <div class="demo-meta"><strong>Brew &amp; Bite Café</strong><span class="connection" id="connection">Checking connection…</span></div>
                 <div class="maxi" id="maxi" data-mood="welcome" aria-hidden="true">
-                    <div class="antenna"></div>
-                    <div class="head">
-                        <div class="screen">
-                            <div class="eye l"></div>
-                            <div class="eye r"></div>
-                            <div class="mouth"></div>
-                            <div class="fx"></div>
-                        </div>
-                    </div>
-                    <div class="body"></div>
-                    <div class="arm"></div>
+                    <svg class="maxi-robot" viewBox="0 0 300 300" role="img" aria-label="Maxi robot assistant">
+                        <defs>
+                            <linearGradient id="robotHead" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#ffffff"/><stop offset="1" stop-color="#aab9e9"/></linearGradient>
+                            <linearGradient id="robotBody" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#dfe7ff"/><stop offset="1" stop-color="#7d8fd0"/></linearGradient>
+                            <linearGradient id="robotBlue" x1="0" x2="1"><stop stop-color="#1e6bff"/><stop offset="1" stop-color="#22d3ee"/></linearGradient>
+                            <filter id="robotGlow"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+                        </defs>
+                        <ellipse cx="150" cy="276" rx="76" ry="12" fill="#1e6bff" opacity=".25" filter="url(#robotGlow)"/>
+                        <path class="antenna" d="M150 49V27" stroke="#8fa1d8" stroke-width="7" stroke-linecap="round"/>
+                        <circle class="antenna-tip" cx="150" cy="21" r="9" fill="#22d3ee" filter="url(#robotGlow)"/>
+                        <g class="body">
+                            <rect x="91" y="190" width="118" height="76" rx="35" fill="url(#robotBody)"/>
+                            <rect x="112" y="210" width="76" height="37" rx="14" fill="#101936"/>
+                            <circle cx="150" cy="228" r="14" fill="url(#robotBlue)"/>
+                            <path d="M144 228h12M150 222v12" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                        </g>
+                        <g class="arm arm-left"><path d="M96 208c-22 8-25 30-8 40" fill="none" stroke="#aab9e9" stroke-width="18" stroke-linecap="round"/><circle cx="87" cy="249" r="11" fill="#dfe7ff"/></g>
+                        <g class="arm arm-right"><path d="M204 208c24 2 31-17 24-32" fill="none" stroke="#aab9e9" stroke-width="18" stroke-linecap="round"/><circle cx="226" cy="166" r="11" fill="#dfe7ff"/></g>
+                        <g class="head">
+                            <rect x="48" y="45" width="204" height="156" rx="62" fill="url(#robotHead)"/>
+                            <rect x="65" y="70" width="170" height="94" rx="42" fill="#07152e" stroke="#2f80ff" stroke-width="4"/>
+                            <circle class="eye l" cx="112" cy="112" r="15" fill="#22d3ee" filter="url(#robotGlow)"/>
+                            <circle class="eye r" cx="188" cy="112" r="15" fill="#22d3ee" filter="url(#robotGlow)"/>
+                            <path class="mouth" d="M136 138c9 9 19 9 28 0" fill="none" stroke="#22d3ee" stroke-width="5" stroke-linecap="round"/>
+                            <path d="M48 112h-13M252 112h13" stroke="#8297d5" stroke-width="8" stroke-linecap="round"/>
+                        </g>
+                    </svg>
                 </div>
                 <div class="say" id="say" role="status">Welcome back!</div>
                 <div id="log" aria-live="polite" aria-label="Chat messages"></div>

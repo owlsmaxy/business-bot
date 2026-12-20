@@ -90,6 +90,29 @@
 .maxi-widget #log { background: var(--maxi-surface-2); border: 1px solid var(--maxi-border) }
 .maxi-widget #chat input { color: var(--maxi-text); background: var(--maxi-bg); border-color: var(--maxi-border) }
 
+/* Glossy companion robot used by the homepage and future widget shell. */
+.brand-mark svg { width: 28px; height: 28px; display: block }
+.maxi .maxi-robot { display: block; width: min(260px, 82vw); height: auto; overflow: visible; filter: drop-shadow(0 18px 20px rgba(30, 107, 255, .2)) }
+.maxi-robot .head { width: auto; height: auto; padding: 0; background: none; border-radius: 0; transform-box: fill-box; transform-origin: center; transition: transform 200ms ease }
+.maxi-robot .body { width: auto; height: auto; margin: 0; background: none; border-radius: 0; transform-box: fill-box; transform-origin: center }
+.maxi-robot .arm { position: static; width: auto; height: auto; margin: 0; background: none; border-radius: 0; transform-box: fill-box; transform-origin: center; rotate: none }
+.maxi-robot .antenna { width: auto; height: auto; position: static; background: none }
+.maxi-robot .eye { width: auto; height: auto; background: none; border: 0; border-radius: 0; animation: robotBlink 5s infinite; transform-box: fill-box; transform-origin: center; transition: transform 200ms ease, fill 200ms ease }
+.maxi-robot .mouth { position: static; translate: none; width: auto; height: auto; background: none; border: 0; border-radius: 0; transform: none; transition: transform 200ms ease, stroke 200ms ease }
+.maxi.nod .maxi-robot .head { animation: robotNod .6s 2 }
+.maxi.shake .maxi-robot .head { animation: robotShake .5s 2 }
+.maxi.bow .maxi-robot .head { animation: robotBow 1.2s 1 }
+[data-mood="happy"] .maxi-robot .eye, [data-mood="welcome"] .maxi-robot .eye { transform: scaleY(.45) }
+[data-mood="thinking"] .maxi-robot .eye { transform: scale(.75, .55) translateY(8px) }
+[data-mood="surprised"] .maxi-robot .eye { transform: scale(1.35) }
+[data-mood="sleepy"] .maxi-robot .eye { transform: scale(1, .18) }
+[data-mood="love"] .maxi-robot .eye { fill: #ff7aa8; transform: scale(1.15) }
+[data-mood="sorry"] .maxi-robot .mouth { transform: scaleY(-1) }
+@keyframes robotBlink { 0%, 92%, 100% { transform: scaleY(1) } 95% { transform: scaleY(.08) } }
+@keyframes robotNod { 50% { transform: translateY(-8px) rotate(-2deg) } }
+@keyframes robotShake { 25% { transform: rotate(-4deg) } 75% { transform: rotate(4deg) } }
+@keyframes robotBow { 50% { transform: rotate(5deg) translateY(8px) } }
+
 [data-maxi-theme="kenyan-business"] .maxi-widget__header { background: #12623f }
 [data-maxi-theme="kenyan-business"] .maxi-widget__message--user { color: #15241d; background: #d9f0df }
 
