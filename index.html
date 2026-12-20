@@ -938,6 +938,7 @@
         @keyframes dotjump { 50% { transform: translateY(-4px) } }
     </style>
     <script src="site_config.js"></script>
+    <link rel="stylesheet" href="maxi-widget.css">
 </head>
 
 <body>
@@ -973,7 +974,7 @@
                 <a class="btn main" id="heroDemo" href="#demo">▶ Try the live demo</a><a class="btn" id="whatsappCta"
                     href="https://wa.me/254142914469?text=Hi%20Maxi%2C%20I%20want%20a%20chatbot%20for%20my%20business" target="_blank" rel="noopener">◉ Chat on WhatsApp</a>
             </div>
-            <div class="panel" id="demo">
+            <div class="panel maxi-widget" id="demo" data-maxi-theme="premium-dark">
                 <div class="demo-meta"><strong>Brew &amp; Bite Café</strong><span class="connection" id="connection">Checking connection…</span></div>
                 <div class="maxi" id="maxi" data-mood="welcome" aria-hidden="true">
                     <div class="antenna"></div>
@@ -1144,6 +1145,7 @@
         const preferredTheme = savedTheme || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
         function setTheme(theme) {
             document.documentElement.dataset.theme = theme;
+            $('#demo').dataset.maxiTheme = theme === 'light' ? 'clean-light' : 'premium-dark';
             themeToggle.textContent = theme === 'light' ? '☾' : '☼';
             themeToggle.setAttribute('aria-label', theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme');
             try { localStorage.setItem('maxi-theme', theme) } catch (e) { }
